@@ -8,7 +8,11 @@ export class Game {
     this.canvas.height = 720;
     document.body.appendChild(this.canvas);
 
-    this.ctx = this.canvas.getContext("2d")!;
+    const ctx = this.canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("Could not create rendering context.");
+    }
+    this.ctx = ctx;
 
     this.ctx.fillStyle = "black";
     this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
