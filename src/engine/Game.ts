@@ -1,4 +1,4 @@
-import { startUpState } from "../states/startUpState";
+import { WarningState } from "../states/warningState";
 import { Renderer } from "./renderer";
 import { StateMachine } from "./stateMachine";
 
@@ -23,7 +23,7 @@ export class Game {
   }
 
   start(): void {
-    this.stateMachine.changeState(new startUpState(this.renderer));
+    this.stateMachine.changeState(new WarningState(this.renderer));
     requestAnimationFrame((t) => this.loop(t));
   }
 
