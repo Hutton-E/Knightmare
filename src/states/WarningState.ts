@@ -1,5 +1,8 @@
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "./GameState";
+import { Text } from "../ui/text";
+import { Fonts } from "../assets/fonts";
+import { MenuState } from "./MenuState";
 
 const FADE_DURATION = 2;
 
