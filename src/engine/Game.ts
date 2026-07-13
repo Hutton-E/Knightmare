@@ -1,9 +1,12 @@
+import { startUpState } from "../states/startUpState";
 import { Renderer } from "./renderer";
+import { StateMachine } from "./stateMachine";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
-  private newspaper!: HTMLImageElement;
+  private stateMachine: StateMachine;
+  private lastTime = 0;
 
   constructor() {
     this.canvas = document.createElement("canvas");
@@ -16,33 +19,21 @@ export class Game {
       throw new Error("Could not create rendering context.");
     }
     this.renderer = new Renderer(ctx);
+    this.stateMachine = new StateMachine();
   }
 
-  private loadImage(src: string): Promise<HTMLImageElement> {
-    return new Promise((resolve) => {
-      const img = new Image();
-      img.onload = () => resolve(img);
-      img.src = src;
-    });
+  start(): void {
+    this.stateMachine.changeState(new startUpState(this.renderer));
+    requestAnimationFrame((t) => this.loop(t));
   }
 
-  async start(): Promise<void> {
-    this.newspaper = await this.loadImage(
-      "/sprites/intermittent/Newspaper.png",
-    );
-    this.loop();
-  }
+  private loop(timestamp: number): void {
+    const deltaTime = (timestamp - this.lastTime) / 1000; // seconds
+    this.lastTime = timestamp;
 
-  private loop(): void {
-    this.renderer.clear();
-    this.renderer.draw(
-      this.newspaper,
-      0,
-      0,
-      this.canvas.width,
-      this.canvas.height,
-    );
+    this.stateMachine.update(deltaTime);
+    this.stateMachine.render();
 
-    requestAnimationFrame(() => this.loop());
+    requestAnimationFrame((t) => this.loop(t));
   }
 }
