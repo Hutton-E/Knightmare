@@ -1,7 +1,21 @@
 export class Renderer {
+  constructor(private ctx: CanvasRenderingContext2D) {}
 
-    constructor(height: Int32Array, width: Int32Array, private win: Object) {
-        win.fillStyle = "black";
-        win.fillRect(0, 0, width, height);
-    }
+  //clears the canvas
+  clear(): void {
+    const canvas = this.ctx.canvas;
+
+    this.ctx.fillStyle = "black";
+    this.ctx.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  draw(
+    image: HTMLImageElement,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void {
+    this.ctx.drawImage(image, x, y, width, height);
+  }
 }

@@ -1,6 +1,9 @@
+import { Renderer } from "./renderer";
+
 export class Game {
   private canvas: HTMLCanvasElement;
-  private ctx: CanvasRenderingContext2D;
+  private renderer: Renderer;
+  private newspaper!: HTMLImageElement;
 
   constructor() {
     this.canvas = document.createElement("canvas");
@@ -12,13 +15,34 @@ export class Game {
     if (!ctx) {
       throw new Error("Could not create rendering context.");
     }
-    this.ctx = ctx;
-
-    this.ctx.fillStyle = "black";
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    this.renderer = new Renderer(ctx);
   }
 
-  start(): void {
-    console.log("Game Started");
+  private loadImage(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.src = src;
+    });
+  }
+
+  async start(): Promise<void> {
+    this.newspaper = await this.loadImage(
+      "/sprites/intermittent/Newspaper.png",
+    );
+    this.loop();
+  }
+
+  private loop(): void {
+    this.renderer.clear();
+    this.renderer.draw(
+      this.newspaper,
+      0,
+      0,
+      this.canvas.width,
+      this.canvas.height,
+    );
+
+    requestAnimationFrame(() => this.loop());
   }
 }
