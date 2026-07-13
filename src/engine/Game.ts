@@ -1,5 +1,5 @@
 import { WarningState } from "../states/warningState";
-import { Renderer } from "./renderer";
+import { Renderer } from "./Renderer";
 import { StateMachine } from "./stateMachine";
 
 export class Game {
