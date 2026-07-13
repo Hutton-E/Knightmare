@@ -1,22 +1,42 @@
-import type { Renderer } from "../engine/Renderer";
+import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "./GameState";
 
+const FADE_DURATION = 2;
+
 export class WarningState implements GameState {
-  constructor(private renderer: Renderer) {}
+  private elapsed = 0;
+
+  constructor(private context: GameContext) {}
 
   enter(): void {
     console.log("Entered warning");
   }
 
-  exit(): void {
-    console.log("Left menu");
-  }
+  exit(): void {}
 
   update(dt: number): void {
-    //nothing yet
+    this.elapsed += dt;
+
+    if (this.context.input.wasPressed("Space")) {
+      this.context.changeState(new MenuState(this.context));
+    }
   }
 
   render(): void {
-    this.renderer.clear();
+    const { renderer } = this.context;
+    renderer.clear();
+
+    const alpha = Math.min(this.elapsed / FADE_DURATION, 1);
+    const centerX = renderer.width / 2;
+    let y = renderer.height / 2 - 60;
+
+    for (const line of Text.warning.lines) {
+      renderer.drawText(line, centerX, y, {
+        align: "center",
+        alpha,
+        font: `28px ${Fonts.fnaf.family}`,
+      });
+      y += 40;
+    }
   }
 }
