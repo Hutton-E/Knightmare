@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-13T22:05:45.428Z
+Generated: 2026-07-14T20:33:55.019Z
 
 ## File Tree
 
@@ -94,31 +94,22 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
-- public/sprites/intermittent/Newspaper.png
 - src/assets/audio.ts
 - src/assets/fonts.ts
 - src/assets/images.ts
 - src/assets/shaders.ts
 - src/counter.ts
-- src/data/character.json
-- src/data/nights.json
-- src/data/rooms.json
-- src/data/settings.json
 - src/engine/AssetLoader.ts
 - src/engine/AudioManager.ts
 - src/engine/Game.ts
 - src/engine/GameContext.ts
+- src/engine/GameState.ts
 - src/engine/Input.ts
 - src/engine/Renderer.ts
 - src/engine/StateMachine.ts
 - src/engine/Time.ts
-- src/entities/camera.ts
-- src/entities/door.ts
-- src/entities/office.ts
-- src/entities/victor.ts
 - src/main.ts
 - src/states/GameOverState.ts
-- src/states/GameState.ts
 - src/states/MenuState.ts
 - src/states/NightState.ts
 - src/states/PauseState.ts
@@ -220,7 +211,6 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
-- public/sprites/intermittent/Newspaper.png
 
 ## Other files (unrecognized extension, not included)
 
@@ -1445,6 +1435,12 @@ Polish
 ### src/assets/audio.ts
 
 ```typescript
+export const Audio = {
+  onClick: {
+    family: "Knightmare",
+    src: "audio/error.wav",
+  },
+} as const;
 
 ```
 
@@ -1454,8 +1450,8 @@ Polish
 // src/assets/fonts.ts
 export const Fonts = {
   fnaf: {
-    family: "FiveNightsAtFreddys", // the name YOU choose to refer to it by in CSS/canvas
-    src: "/fonts/FiveKnightsAtFreddys.ttf", // update to match the real extracted filename
+    family: "FiveNightsAtFreddys",
+    src: "/sprites/fonts/FiveKnightsAtFreddys.ttf",
   },
 } as const;
 
@@ -1488,30 +1484,6 @@ export function setupCounter(element: HTMLButtonElement) {
 
 ```
 
-### src/data/character.json
-
-```json
-
-```
-
-### src/data/nights.json
-
-```json
-
-```
-
-### src/data/rooms.json
-
-```json
-
-```
-
-### src/data/settings.json
-
-```json
-
-```
-
 ### src/engine/AssetLoader.ts
 
 ```typescript
@@ -1541,8 +1513,8 @@ export class AssetLoader {
 
   async loadFont(family: string, src: string): Promise<void> {
     const font = new FontFace(family, `url(${src})`);
-    await font.load(); // resolves once the font data is actually downloaded/parsed
-    document.fonts.add(font); // registers it so CSS/canvas can use the family name
+    await font.load(); 
+    document.fonts.add(font); 
   }
 }
 
@@ -1551,7 +1523,27 @@ export class AssetLoader {
 ### src/engine/AudioManager.ts
 
 ```typescript
+export class AudioManager {
+    constructor(src: string, volume: number, channel: number) {
+        private channels: string[] = ['soundEffect', 'ambience', 'environment',];
+    }
 
+    getAudio() {
+        continue
+    }
+
+    setVolume() {
+        continue
+    }
+
+    setChannel() {
+        continue
+    }
+
+    playAudio() {
+        continue
+    }
+}
 ```
 
 ### src/engine/Game.ts
@@ -1622,7 +1614,7 @@ export class Game {
 ### src/engine/GameContext.ts
 
 ```typescript
-import type { GameState } from "../states/GameState";
+import type { GameState } from "./GameState";
 import type { Input } from "./Input";
 import type { Renderer } from "./Renderer";
 
@@ -1630,6 +1622,18 @@ export interface GameContext {
   renderer: Renderer;
   input: Input;
   changeState: (state: GameState) => void;
+}
+
+```
+
+### src/engine/GameState.ts
+
+```typescript
+export interface GameState {
+  enter(): void;
+  exit(): void;
+  update(dt: number): void;
+  render(): void;
 }
 
 ```
@@ -1700,7 +1704,7 @@ export class Renderer {
   ): void {
     this.ctx.drawImage(image, x, y, width, height);
   }
-
+  
   drawText(
     text: string,
     x: number,
@@ -1734,7 +1738,7 @@ export class Renderer {
 ### src/engine/StateMachine.ts
 
 ```typescript
-import type { GameState } from "../states/GameState";
+import type { GameState } from "./GameState";
 
 export class StateMachine {
   private currentState: GameState | null = null;
@@ -1762,30 +1766,6 @@ export class StateMachine {
 
 ```
 
-### src/entities/camera.ts
-
-```typescript
-
-```
-
-### src/entities/door.ts
-
-```typescript
-
-```
-
-### src/entities/office.ts
-
-```typescript
-
-```
-
-### src/entities/victor.ts
-
-```typescript
-
-```
-
 ### src/main.ts
 
 ```typescript
@@ -1803,24 +1783,12 @@ game.start().catch((err) => console.error("Failed to start game:", err));
 
 ```
 
-### src/states/GameState.ts
-
-```typescript
-export interface GameState {
-  enter(): void;
-  exit(): void;
-  update(dt: number): void;
-  render(): void;
-}
-
-```
-
 ### src/states/MenuState.ts
 
 ```typescript
 // src/states/MenuState.ts
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 
@@ -1877,12 +1845,12 @@ export class MenuState implements GameState {
 
 ```typescript
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
 
-const FADE_DURATION = 2;
+const FADE_DURATION = 5;
 
 export class WarningState implements GameState {
   private elapsed = 0;
@@ -1915,7 +1883,7 @@ export class WarningState implements GameState {
       renderer.drawText(line, centerX, y, {
         align: "center",
         alpha,
-        font: `28px ${Fonts.fnaf.family}`,
+        font: `20px ${Fonts.fnaf.family}`,
       });
       y += 40;
     }
@@ -1986,11 +1954,11 @@ export class WarningState implements GameState {
 export const Text = {
   warning: {
     lines: [
-      "CAUTION",
-      "This experience contains flashing lights and sudden loud noises.",
-      "Recommended for ages 13+.",
+      "WARNING",
+      " ",
+      "This game contains flashing lights and sudden loud noises.",
       "",
-      "PRESS SPACE TO CONTINUE",
+      "Press SPACE to continue",
     ],
   },
   menu: {
@@ -2022,7 +1990,7 @@ export const Text = {
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
+    "erasableSyntaxOnly": false,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]
