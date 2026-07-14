@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-14T20:33:55.019Z
+Generated: 2026-07-14T21:03:51.972Z
 
 ## File Tree
 
@@ -96,8 +96,6 @@ Generated: 2026-07-14T20:33:55.019Z
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
 - src/assets/audio.ts
 - src/assets/fonts.ts
-- src/assets/images.ts
-- src/assets/shaders.ts
 - src/counter.ts
 - src/engine/AssetLoader.ts
 - src/engine/AudioManager.ts
@@ -107,22 +105,9 @@ Generated: 2026-07-14T20:33:55.019Z
 - src/engine/Input.ts
 - src/engine/Renderer.ts
 - src/engine/StateMachine.ts
-- src/engine/Time.ts
 - src/main.ts
-- src/states/GameOverState.ts
 - src/states/MenuState.ts
-- src/states/NightState.ts
-- src/states/PauseState.ts
 - src/states/WarningState.ts
-- src/systems/aiSystem.ts
-- src/systems/cameraSystem.ts
-- src/systems/clockSystem.ts
-- src/systems/doorSystem.ts
-- src/systems/powerSystem.ts
-- src/types/cameraData.ts
-- src/types/characterData.ts
-- src/types/nightData.ts
-- src/types/roomData.ts
 - src/ui/text.ts
 - tsconfig.json
 ```
@@ -1457,18 +1442,6 @@ export const Fonts = {
 
 ```
 
-### src/assets/images.ts
-
-```typescript
-
-```
-
-### src/assets/shaders.ts
-
-```typescript
-
-```
-
 ### src/counter.ts
 
 ```typescript
@@ -1760,12 +1733,6 @@ export class StateMachine {
 
 ```
 
-### src/engine/Time.ts
-
-```typescript
-
-```
-
 ### src/main.ts
 
 ```typescript
@@ -1774,12 +1741,6 @@ import { Game } from "./engine/Game";
 
 const game = new Game();
 game.start().catch((err) => console.error("Failed to start game:", err));
-
-```
-
-### src/states/GameOverState.ts
-
-```typescript
 
 ```
 
@@ -1826,18 +1787,6 @@ export class MenuState implements GameState {
     );
   }
 }
-
-```
-
-### src/states/NightState.ts
-
-```typescript
-
-```
-
-### src/states/PauseState.ts
-
-```typescript
 
 ```
 
@@ -1889,60 +1838,6 @@ export class WarningState implements GameState {
     }
   }
 }
-
-```
-
-### src/systems/aiSystem.ts
-
-```typescript
-
-```
-
-### src/systems/cameraSystem.ts
-
-```typescript
-
-```
-
-### src/systems/clockSystem.ts
-
-```typescript
-
-```
-
-### src/systems/doorSystem.ts
-
-```typescript
-
-```
-
-### src/systems/powerSystem.ts
-
-```typescript
-
-```
-
-### src/types/cameraData.ts
-
-```typescript
-
-```
-
-### src/types/characterData.ts
-
-```typescript
-
-```
-
-### src/types/nightData.ts
-
-```typescript
-
-```
-
-### src/types/roomData.ts
-
-```typescript
 
 ```
 

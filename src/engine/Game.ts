@@ -2,7 +2,7 @@
 import { Renderer } from "./Renderer";
 import { Input } from "./Input";
 import { StateMachine } from "./StateMachine";
-import { AssetLoader } from "./AssetLoader";
+import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
@@ -12,7 +12,7 @@ export class Game {
   private renderer: Renderer;
   private input: Input;
   private stateMachine: StateMachine;
-  private assetLoader: AssetLoader;
+  private AssetManager: AssetManager;
   private context: GameContext;
   private lastTime = 0;
 
@@ -30,7 +30,7 @@ export class Game {
     this.renderer = new Renderer(ctx);
     this.input = new Input();
     this.stateMachine = new StateMachine();
-    this.assetLoader = new AssetLoader();
+    this.AssetManager = new AssetManager();
 
     this.context = {
       renderer: this.renderer,
@@ -40,7 +40,7 @@ export class Game {
   }
 
   async start(): Promise<void> {
-    await this.assetLoader.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+    await this.AssetManager.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
 
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));

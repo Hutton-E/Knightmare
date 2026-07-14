@@ -1,6 +1,9 @@
+// src/assets/audio.ts
 export const Audio = {
-  onClick: {
-    family: "Knightmare",
-    src: "audio/error.wav",
+  ui: {
+    click: {
+      id: "click",
+      src: "/audio/error.wav",
+    },
   },
-} as const;
+};
