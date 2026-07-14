@@ -24,7 +24,7 @@ export class AssetLoader {
 
   async loadFont(family: string, src: string): Promise<void> {
     const font = new FontFace(family, `url(${src})`);
-    await font.load(); // resolves once the font data is actually downloaded/parsed
-    document.fonts.add(font); // registers it so CSS/canvas can use the family name
+    await font.load(); 
+    document.fonts.add(font); 
   }
 }
