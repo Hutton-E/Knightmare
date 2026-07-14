@@ -4,7 +4,7 @@ import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
 
-const FADE_DURATION = 2;
+const FADE_DURATION = 5;
 
 export class WarningState implements GameState {
   private elapsed = 0;
@@ -37,7 +37,7 @@ export class WarningState implements GameState {
       renderer.drawText(line, centerX, y, {
         align: "center",
         alpha,
-        font: `28px ${Fonts.fnaf.family}`,
+        font: `20px ${Fonts.fnaf.family}`,
       });
       y += 40;
     }

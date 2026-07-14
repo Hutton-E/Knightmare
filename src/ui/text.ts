@@ -3,11 +3,11 @@
 export const Text = {
   warning: {
     lines: [
-      "CAUTION",
-      "This experience contains flashing lights and sudden loud noises.",
-      "Recommended for ages 13+.",
+      "WARNING",
+      " ",
+      "This game contains flashing lights and sudden loud noises.",
       "",
-      "PRESS SPACE TO CONTINUE",
+      "Press SPACE to continue",
     ],
   },
   menu: {
