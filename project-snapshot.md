@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-13T22:05:45.428Z
+Generated: 2026-07-14T17:50:42.411Z
 
 ## File Tree
 
@@ -133,6 +133,7 @@ Generated: 2026-07-13T22:05:45.428Z
 - src/types/nightData.ts
 - src/types/roomData.ts
 - src/ui/text.ts
+- src/utils/button.ts
 - tsconfig.json
 ```
 
@@ -194,7 +195,7 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/audio/OVEN-DRA_2_GEN-HDF18120.wav
 - public/audio/OVEN-DRA_7_GEN-HDF18121.wav
 - public/audio/OVEN-DRAWE_GEN-HDF18122.wav
-- public/audio/PartyFavorraspyPart_AC01__3.wav
+- public/audio/PartyFavorraspyPart_AC01\_\_3.wav
 - public/audio/pirate song2.wav
 - public/audio/powerdown.wav
 - public/audio/put down.wav
@@ -426,7 +427,6 @@ main().catch((err) => {
   console.error("dumpProject failed:", err);
   process.exit(1);
 });
-
 ```
 
 ### index.html
@@ -445,7 +445,6 @@ main().catch((err) => {
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
-
 ```
 
 ### package-lock.json
@@ -532,15 +531,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.1.3.tgz",
       "integrity": "sha512-DT6Z3PhvioeHMvxo+xHc3KtqggrI7CCTXCmC2h/5zUlp5jVitv7XEy+9q5/7v8IolhlioawpMo8Kg0EEBy7J0g==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "android"
-      ],
+      "os": ["android"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -549,15 +544,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.1.3.tgz",
       "integrity": "sha512-0NwgwsjM7LrsuVnXMK3koTpagBNOhloc/BNjKqZjv4V5zI5r13qx69uVhRx+o5Z0yy4Hzq+lpy7TAgUG/ocvrw==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "darwin"
-      ],
+      "os": ["darwin"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -566,15 +557,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.1.3.tgz",
       "integrity": "sha512-YtiBp4disu6V560loT6PjMdiRaWmVvDNrUunAalbiFx2ggeJwxdAsgZMcoGP17uyAsTwAj5V1niksxlHnVQ1Sw==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "darwin"
-      ],
+      "os": ["darwin"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -583,15 +570,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.1.3.tgz",
       "integrity": "sha512-yD3EkEdXk2LypPxnf/kSZHirarsI8gcPzc62SukhR9VJTyvV+F9Q/GxWNuCojc7sXyuVC4DxRGhdDK4X8VSsbw==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "freebsd"
-      ],
+      "os": ["freebsd"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -600,15 +583,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.1.3.tgz",
       "integrity": "sha512-c+8vieQbsD7HNAHKIA34w0GJ9FedFFuJGD+7E6vz7Q3uqAIugL5p45fhlsj4UaAsHpcmlqugBWMhA0/j7o0sIg==",
-      "cpu": [
-        "arm"
-      ],
+      "cpu": ["arm"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -617,18 +596,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.1.3.tgz",
       "integrity": "sha512-50jD0uUwLvur7Zz9LHz17kaAdTPjn5wN93hEgjvmYFRZwiR7ZJYovTd5ipyWJDAnXKvZ+wgc+/Ika6dwSF5OcA==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -637,18 +610,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.1.3.tgz",
       "integrity": "sha512-BO9+oPL8K9poZJBfYPsXNtYjPE5uM3qeehT3aFcW4LITOl+iSqhp0abzjR2nWBUNjIZeKXjAEWBZ64WjNoHd6w==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
-      "libc": [
-        "musl"
-      ],
+      "libc": ["musl"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -657,18 +624,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.1.3.tgz",
       "integrity": "sha512-f3VpLB1vQ0Eo6ecr/6cekLnvYMFF4YBFoVGkfkvPLq1bAkbAwHYQPZKoAmG6OJyTcxxoC+AvezGx/S1obNC0Mw==",
-      "cpu": [
-        "ppc64"
-      ],
+      "cpu": ["ppc64"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -677,18 +638,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.1.3.tgz",
       "integrity": "sha512-AmurZ26Pqx/RI9N1gzEOCklkKXl927yjfXWUUS0O7Puh8ARM/Ob8qfrD3qnWksScdw6cSrW5PSHE9DyLu7+PtA==",
-      "cpu": [
-        "s390x"
-      ],
+      "cpu": ["s390x"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -697,18 +652,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.1.3.tgz",
       "integrity": "sha512-JJpqs8bRGITDOdbkNKnlojzBabbOHrqjSvDr0IVsZObE1lBcPjxItUEY9eWIDbxaJ3cGrXPWGfGkIxFijg/URg==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -717,18 +666,12 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.1.3.tgz",
       "integrity": "sha512-rSJcdjPxzA/by/6/rYs+v+bXU7UjvnbUWz8MJb6kh6+knqB1dCrtHg0uu7C/4haqJvqdkYHQ5IGn+tCH9GLW/g==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
-      "libc": [
-        "musl"
-      ],
+      "libc": ["musl"],
       "license": "MIT",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -737,15 +680,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.1.3.tgz",
       "integrity": "sha512-hQ3/PYkDJICgevvyNcVrihVeqq7k1Pp3VZ9lY+dauAYUJKO+auqApvANhvR1An9BhmqYKvW2Mu1F9u4DXSMLxQ==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "openharmony"
-      ],
+      "os": ["openharmony"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -754,9 +693,7 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.1.3.tgz",
       "integrity": "sha512-Elcv/BtML9lXrV6JuKITc/grN2kYV9gjsQpW8Jfw4ioK0TOkjBjye0nnyqQNy9STNaI20lXNaQBRrD5gSgR0Yg==",
-      "cpu": [
-        "wasm32"
-      ],
+      "cpu": ["wasm32"],
       "dev": true,
       "license": "MIT",
       "optional": true,
@@ -773,15 +710,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.1.3.tgz",
       "integrity": "sha512-2DrEfhluH9yhiaFApmsjsjwrSYbNcY1oFTzYSP1a535jDbV98zCFanA/96TBUd0iDFcxGmw9QRExwGCXz3U+/g==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "win32"
-      ],
+      "os": ["win32"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -790,15 +723,11 @@ main().catch((err) => {
       "version": "1.1.3",
       "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.1.3.tgz",
       "integrity": "sha512-OL4OMk7UPXOeVGGd3qo5zJyPIljf4AFgk5QAkPPS+OoLuOOozhuaQGC18MxVTnw/06q93gShAJzlwnSCY9YtqA==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "win32"
-      ],
+      "os": ["win32"],
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       }
@@ -857,9 +786,7 @@ main().catch((err) => {
       "hasInstallScript": true,
       "license": "MIT",
       "optional": true,
-      "os": [
-        "darwin"
-      ],
+      "os": ["darwin"],
       "engines": {
         "node": "^8.16.0 || ^10.6.0 || >=11.0.0"
       }
@@ -898,15 +825,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-android-arm64/-/lightningcss-android-arm64-1.32.0.tgz",
       "integrity": "sha512-YK7/ClTt4kAK0vo6w3X+Pnm0D2cf2vPHbhOXdoNti1Ga0al1P4TBZhwjATvjNwLEBCnKvjJc2jQgHXH0NEwlAg==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "android"
-      ],
+      "os": ["android"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -919,15 +842,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-darwin-arm64/-/lightningcss-darwin-arm64-1.32.0.tgz",
       "integrity": "sha512-RzeG9Ju5bag2Bv1/lwlVJvBE3q6TtXskdZLLCyfg5pt+HLz9BqlICO7LZM7VHNTTn/5PRhHFBSjk5lc4cmscPQ==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "darwin"
-      ],
+      "os": ["darwin"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -940,15 +859,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-darwin-x64/-/lightningcss-darwin-x64-1.32.0.tgz",
       "integrity": "sha512-U+QsBp2m/s2wqpUYT/6wnlagdZbtZdndSmut/NJqlCcMLTWp5muCrID+K5UJ6jqD2BFshejCYXniPDbNh73V8w==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "darwin"
-      ],
+      "os": ["darwin"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -961,15 +876,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-freebsd-x64/-/lightningcss-freebsd-x64-1.32.0.tgz",
       "integrity": "sha512-JCTigedEksZk3tHTTthnMdVfGf61Fky8Ji2E4YjUTEQX14xiy/lTzXnu1vwiZe3bYe0q+SpsSH/CTeDXK6WHig==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "freebsd"
-      ],
+      "os": ["freebsd"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -982,15 +893,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-linux-arm-gnueabihf/-/lightningcss-linux-arm-gnueabihf-1.32.0.tgz",
       "integrity": "sha512-x6rnnpRa2GL0zQOkt6rts3YDPzduLpWvwAF6EMhXFVZXD4tPrBkEFqzGowzCsIWsPjqSK+tyNEODUBXeeVHSkw==",
-      "cpu": [
-        "arm"
-      ],
+      "cpu": ["arm"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1003,18 +910,12 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-linux-arm64-gnu/-/lightningcss-linux-arm64-gnu-1.32.0.tgz",
       "integrity": "sha512-0nnMyoyOLRJXfbMOilaSRcLH3Jw5z9HDNGfT/gwCPgaDjnx0i8w7vBzFLFR1f6CMLKF8gVbebmkUN3fa/kQJpQ==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1027,18 +928,12 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-linux-arm64-musl/-/lightningcss-linux-arm64-musl-1.32.0.tgz",
       "integrity": "sha512-UpQkoenr4UJEzgVIYpI80lDFvRmPVg6oqboNHfoH4CQIfNA+HOrZ7Mo7KZP02dC6LjghPQJeBsvXhJod/wnIBg==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
-      "libc": [
-        "musl"
-      ],
+      "libc": ["musl"],
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1051,18 +946,12 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-linux-x64-gnu/-/lightningcss-linux-x64-gnu-1.32.0.tgz",
       "integrity": "sha512-V7Qr52IhZmdKPVr+Vtw8o+WLsQJYCTd8loIfpDaMRWGUZfBOYEJeyJIkqGIDMZPwPx24pUMfwSxxI8phr/MbOA==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
-      "libc": [
-        "glibc"
-      ],
+      "libc": ["glibc"],
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1075,18 +964,12 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-linux-x64-musl/-/lightningcss-linux-x64-musl-1.32.0.tgz",
       "integrity": "sha512-bYcLp+Vb0awsiXg/80uCRezCYHNg1/l3mt0gzHnWV9XP1W5sKa5/TCdGWaR/zBM2PeF/HbsQv/j2URNOiVuxWg==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
-      "libc": [
-        "musl"
-      ],
+      "libc": ["musl"],
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "linux"
-      ],
+      "os": ["linux"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1099,15 +982,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-win32-arm64-msvc/-/lightningcss-win32-arm64-msvc-1.32.0.tgz",
       "integrity": "sha512-8SbC8BR40pS6baCM8sbtYDSwEVQd4JlFTOlaD3gWGHfThTcABnNDBda6eTZeqbofalIJhFx0qKzgHJmcPTnGdw==",
-      "cpu": [
-        "arm64"
-      ],
+      "cpu": ["arm64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "win32"
-      ],
+      "os": ["win32"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1120,15 +999,11 @@ main().catch((err) => {
       "version": "1.32.0",
       "resolved": "https://registry.npmjs.org/lightningcss-win32-x64-msvc/-/lightningcss-win32-x64-msvc-1.32.0.tgz",
       "integrity": "sha512-Amq9B/SoZYdDi1kFrojnoqPLxYhQ4Wo5XiL8EVJrVsB8ARoC1PWW6VGtT0WKCemjy8aC+louJnjS7U18x3b06Q==",
-      "cpu": [
-        "x64"
-      ],
+      "cpu": ["x64"],
       "dev": true,
       "license": "MPL-2.0",
       "optional": true,
-      "os": [
-        "win32"
-      ],
+      "os": ["win32"],
       "engines": {
         "node": ">= 12.0.0"
       },
@@ -1368,7 +1243,6 @@ main().catch((err) => {
     }
   }
 }
-
 ```
 
 ### package.json
@@ -1389,7 +1263,6 @@ main().catch((err) => {
     "vite": "^8.1.0"
   }
 }
-
 ```
 
 ### README.md
@@ -1439,7 +1312,6 @@ Polish
 ├── Saves
 ├── Settings
 └── Export
-
 ```
 
 ### src/assets/audio.ts
@@ -1454,11 +1326,10 @@ Polish
 // src/assets/fonts.ts
 export const Fonts = {
   fnaf: {
-    family: "FiveNightsAtFreddys", // the name YOU choose to refer to it by in CSS/canvas
-    src: "/fonts/FiveKnightsAtFreddys.ttf", // update to match the real extracted filename
+    family: "FiveNightsAtFreddys",
+    src: "/sprites/fonts/FiveKnightsAtFreddys.ttf",
   },
 } as const;
-
 ```
 
 ### src/assets/images.ts
@@ -1477,15 +1348,14 @@ export const Fonts = {
 
 ```typescript
 export function setupCounter(element: HTMLButtonElement) {
-  let counter = 0
+  let counter = 0;
   const setCounter = (count: number) => {
-    counter = count
-    element.innerHTML = `Count is ${counter}`
-  }
-  element.addEventListener('click', () => setCounter(counter + 1))
-  setCounter(0)
+    counter = count;
+    element.innerHTML = `Count is ${counter}`;
+  };
+  element.addEventListener("click", () => setCounter(counter + 1));
+  setCounter(0);
 }
-
 ```
 
 ### src/data/character.json
@@ -1541,11 +1411,10 @@ export class AssetLoader {
 
   async loadFont(family: string, src: string): Promise<void> {
     const font = new FontFace(family, `url(${src})`);
-    await font.load(); // resolves once the font data is actually downloaded/parsed
-    document.fonts.add(font); // registers it so CSS/canvas can use the family name
+    await font.load();
+    document.fonts.add(font);
   }
 }
-
 ```
 
 ### src/engine/AudioManager.ts
@@ -1587,7 +1456,7 @@ export class Game {
     }
 
     this.renderer = new Renderer(ctx);
-    this.input = new Input();
+    this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
     this.assetLoader = new AssetLoader();
 
@@ -1616,7 +1485,6 @@ export class Game {
     requestAnimationFrame((t) => this.loop(t));
   }
 }
-
 ```
 
 ### src/engine/GameContext.ts
@@ -1631,7 +1499,6 @@ export interface GameContext {
   input: Input;
   changeState: (state: GameState) => void;
 }
-
 ```
 
 ### src/engine/Input.ts
@@ -1640,10 +1507,47 @@ export interface GameContext {
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
+  private mouseX = 0;
+  private mouseY = 0;
+  private mouseDown = false;
+  private mousePressedThisFrame = false;
 
-  constructor() {
+  constructor(canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", (e) => this.onKeyDown(e));
     window.addEventListener("keyup", (e) => this.onKeyUp(e));
+    window.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      this.mouseX = e.clientX - rect.left;
+      this.mouseY = e.clientY - rect.top;
+    });
+    window.addEventListener("mousedown", () => {
+      this.mouseDown = true;
+      this.mousePressedThisFrame = true;
+    });
+    window.addEventListener("mouseup", () => {
+      this.mouseDown = false;
+    });
+  }
+
+  getMouseX() {
+    return this.mouseX;
+  }
+
+  getMouseY() {
+    return this.mouseY;
+  }
+
+  isMouseDown() {
+    return this.mouseDown;
+  }
+
+  wasMousePressed() {
+    return this.mousePressedThisFrame;
+  }
+
+  frameEnd() {
+    this.mousePressedThisFrame = false;
+    this.keysPressedThisFrame.clear();
   }
 
   private onKeyDown(e: KeyboardEvent): void {
@@ -1669,7 +1573,6 @@ export class Input {
     this.keysPressedThisFrame.clear();
   }
 }
-
 ```
 
 ### src/engine/Renderer.ts
@@ -1701,6 +1604,11 @@ export class Renderer {
     this.ctx.drawImage(image, x, y, width, height);
   }
 
+  drawRect(x: number, y: number, width: number, height: number, color: string) {
+    this.ctx.fillStyle = color;
+    this.ctx.fillRect(x, y, width, height);
+  }
+
   drawText(
     text: string,
     x: number,
@@ -1727,8 +1635,26 @@ export class Renderer {
     this.ctx.fillText(text, x, y);
     this.ctx.restore();
   }
-}
 
+  drawCenteredText(
+    text: string,
+    x: number,
+    y: number,
+    font = "20px sans-serif",
+    color = "white",
+  ) {
+    this.ctx.save();
+
+    this.ctx.font = font;
+    this.ctx.fillStyle = color;
+    this.ctx.textAlign = "center";
+    this.ctx.textBaseline = "middle";
+
+    this.ctx.fillText(text, x, y);
+
+    this.ctx.restore();
+  }
+}
 ```
 
 ### src/engine/StateMachine.ts
@@ -1753,7 +1679,6 @@ export class StateMachine {
     this.currentState?.render();
   }
 }
-
 ```
 
 ### src/engine/Time.ts
@@ -1794,7 +1719,6 @@ import { Game } from "./engine/Game";
 
 const game = new Game();
 game.start().catch((err) => console.error("Failed to start game:", err));
-
 ```
 
 ### src/states/GameOverState.ts
@@ -1812,7 +1736,6 @@ export interface GameState {
   update(dt: number): void;
   render(): void;
 }
-
 ```
 
 ### src/states/MenuState.ts
@@ -1821,10 +1744,15 @@ export interface GameState {
 // src/states/MenuState.ts
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "./GameState";
-import { Text } from "../ui/text";
-import { Fonts } from "../assets/fonts";
+import { Button } from "../utils/button";
 
 export class MenuState implements GameState {
+  private startButton = new Button("START", 500, 300, 280, 60);
+
+  private optionsButton = new Button("OPTIONS", 500, 380, 280, 60);
+
+  private quitButton = new Button("QUIT", 500, 460, 280, 60);
+
   constructor(private context: GameContext) {}
 
   enter(): void {
@@ -1833,32 +1761,39 @@ export class MenuState implements GameState {
 
   exit(): void {}
 
-  update(dt: number): void {}
+  update(dt: number): void {
+    const input = this.context.input;
+
+    if (this.startButton.wasClicked(input)) {
+      console.log("Start");
+    }
+
+    if (this.optionsButton.wasClicked(input)) {
+      console.log("Options");
+    }
+
+    if (this.quitButton.wasClicked(input)) {
+      console.log("Quit");
+    }
+  }
 
   render(): void {
-    const { renderer } = this.context;
+    const { renderer, input } = this.context;
+
     renderer.clear();
-    renderer.drawText(
-      Text.menu.title,
-      renderer.width / 2,
-      renderer.height / 2 - 40,
-      {
-        align: "center",
-        font: `36px ${Fonts.fnaf.family}`,
-      },
-    );
-    renderer.drawText(
-      Text.menu.prompt,
-      renderer.width / 2,
-      renderer.height / 2 + 20,
-      {
-        align: "center",
-        font: "20px sans-serif",
-      },
-    );
+
+    renderer.drawText("FIVE KNIGHTS AT WARTBURG", renderer.width / 2, 150, {
+      align: "center",
+      font: "42px FiveNightsAtFreddys",
+    });
+
+    this.startButton.render(renderer, this.startButton.isHovered(input));
+
+    this.optionsButton.render(renderer, this.optionsButton.isHovered(input));
+
+    this.quitButton.render(renderer, this.quitButton.isHovered(input));
   }
 }
-
 ```
 
 ### src/states/NightState.ts
@@ -1882,7 +1817,7 @@ import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
 
-const FADE_DURATION = 2;
+const FADE_DURATION = 5;
 
 export class WarningState implements GameState {
   private elapsed = 0;
@@ -1915,13 +1850,12 @@ export class WarningState implements GameState {
       renderer.drawText(line, centerX, y, {
         align: "center",
         alpha,
-        font: `28px ${Fonts.fnaf.family}`,
+        font: `20px ${Fonts.fnaf.family}`,
       });
       y += 40;
     }
   }
 }
-
 ```
 
 ### src/systems/aiSystem.ts
@@ -1986,11 +1920,11 @@ export class WarningState implements GameState {
 export const Text = {
   warning: {
     lines: [
-      "CAUTION",
-      "This experience contains flashing lights and sudden loud noises.",
-      "Recommended for ages 13+.",
+      "WARNING",
+      " ",
+      "This game contains flashing lights and sudden loud noises.",
       "",
-      "PRESS SPACE TO CONTINUE",
+      "Press SPACE to continue",
     ],
   },
   menu: {
@@ -1998,7 +1932,56 @@ export const Text = {
     prompt: "PRESS SPACE TO START",
   },
 } as const;
+```
 
+### src/utils/button.ts
+
+```typescript
+import type { Input } from "../engine/Input";
+import type { Renderer } from "../engine/Renderer";
+
+export class Button {
+  constructor(
+    public readonly text: string,
+    public x: number,
+    public y: number,
+    public width: number,
+    public height: number,
+  ) {}
+
+  contains(mx: number, my: number): boolean {
+    return (
+      mx >= this.x &&
+      mx <= this.x + this.width &&
+      my >= this.y &&
+      my <= this.y + this.height
+    );
+  }
+
+  isHovered(input: Input): boolean {
+    return this.contains(input.getMouseX(), input.getMouseY());
+  }
+
+  wasClicked(input: Input): boolean {
+    return this.isHovered(input) && input.wasMousePressed();
+  }
+
+  render(renderer: Renderer, hovered: boolean) {
+    renderer.drawRect(
+      this.x,
+      this.y,
+      this.width,
+      this.height,
+      hovered ? "#666" : "#333",
+    );
+
+    renderer.drawCenteredText(
+      this.text,
+      this.x + this.width / 2,
+      this.y + this.height / 2,
+    );
+  }
+}
 ```
 
 ### tsconfig.json
@@ -2022,11 +2005,9 @@ export const Text = {
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
+    "erasableSyntaxOnly": false,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]
 }
-
 ```
-

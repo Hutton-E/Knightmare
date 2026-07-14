@@ -1,4 +1,4 @@
-import type { GameState } from "../states/GameState";
+import type { GameState } from "./GameState";
 import type { Input } from "./Input";
 import type { Renderer } from "./Renderer";
 

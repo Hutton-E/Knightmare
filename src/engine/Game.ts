@@ -28,7 +28,7 @@ export class Game {
     }
 
     this.renderer = new Renderer(ctx);
-    this.input = new Input();
+    this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
     this.assetLoader = new AssetLoader();
 

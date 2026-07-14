@@ -1,10 +1,47 @@
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
+  private mouseX = 0;
+  private mouseY = 0;
+  private mouseDown = false;
+  private mousePressedThisFrame = false;
 
-  constructor() {
+  constructor(canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", (e) => this.onKeyDown(e));
     window.addEventListener("keyup", (e) => this.onKeyUp(e));
+    window.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      this.mouseX = e.clientX - rect.left;
+      this.mouseY = e.clientY - rect.top;
+    });
+    window.addEventListener("mousedown", () => {
+      this.mouseDown = true;
+      this.mousePressedThisFrame = true;
+    });
+    window.addEventListener("mouseup", () => {
+      this.mouseDown = false;
+    });
+  }
+
+  getMouseX() {
+    return this.mouseX;
+  }
+
+  getMouseY() {
+    return this.mouseY;
+  }
+
+  isMouseDown() {
+    return this.mouseDown;
+  }
+
+  wasMousePressed() {
+    return this.mousePressedThisFrame;
+  }
+
+  frameEnd() {
+    this.mousePressedThisFrame = false;
+    this.keysPressedThisFrame.clear();
   }
 
   private onKeyDown(e: KeyboardEvent): void {
