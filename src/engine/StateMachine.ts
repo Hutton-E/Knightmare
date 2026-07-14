@@ -1,4 +1,4 @@
-import type { GameState } from "../states/GameState";
+import type { GameState } from "./GameState";
 
 export class StateMachine {
   private currentState: GameState | null = null;

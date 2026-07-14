@@ -23,7 +23,7 @@ export class Renderer {
   ): void {
     this.ctx.drawImage(image, x, y, width, height);
   }
-
+  
   drawText(
     text: string,
     x: number,

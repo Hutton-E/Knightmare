@@ -1,6 +1,6 @@
 // src/states/MenuState.ts
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 
