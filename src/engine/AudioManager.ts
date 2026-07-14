@@ -18,18 +18,11 @@ interface AudioDefinition {
 }
 
 export class AudioManager {
-  private masterVolume = 1;
-  private channelVolumes = new Map<AudioChannel, number>();=s
-  private channels = new Map<AudioChannel, HTMLAudioElement[]>();
   constructor(private assets: AssetManager) {}
 
-  play(sound: AudioDefinition) {}
-
-  stop(sound: AudioDefinition) {}
-  pause(sound: AudioDefinition) {}
-  fade() {}
-  setMasterVolume(volume: number) {}
-  setVolume() {}
-  stopChannel(channel: AudioChannel);
-  setChannelVol(channel: AudioChannel);
+  play(sound: AudioDefinition): void {
+    const audio = this.assets.getAudio(sound.id);
+    audio.currentTime = 0;
+    audio.play();
+  }
 }

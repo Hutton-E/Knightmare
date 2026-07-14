@@ -3,6 +3,7 @@ import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
+import { Audio } from "../assets/audio";
 
 const FADE_DURATION = 5;
 
@@ -21,6 +22,7 @@ export class WarningState implements GameState {
     this.elapsed += dt;
 
     if (this.context.input.wasPressed("Space")) {
+      this.context.audio.play(Audio.ui.click);
       this.context.changeState(new MenuState(this.context));
     }
   }

@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-14T21:03:51.972Z
+Generated: 2026-07-14T22:00:47.612Z
 
 ## File Tree
 
@@ -97,7 +97,7 @@ Generated: 2026-07-14T21:03:51.972Z
 - src/assets/audio.ts
 - src/assets/fonts.ts
 - src/counter.ts
-- src/engine/AssetLoader.ts
+- src/engine/AssetManager.ts
 - src/engine/AudioManager.ts
 - src/engine/Game.ts
 - src/engine/GameContext.ts
@@ -1420,10 +1420,13 @@ Polish
 ### src/assets/audio.ts
 
 ```typescript
+// src/assets/audio.ts
 export const Audio = {
-  onClick: {
-    family: "Knightmare",
-    src: "audio/error.wav",
+  ui: {
+    click: {
+      id: "click",
+      src: "/audio/error.wav",
+    },
   },
 } as const;
 
@@ -1457,12 +1460,13 @@ export function setupCounter(element: HTMLButtonElement) {
 
 ```
 
-### src/engine/AssetLoader.ts
+### src/engine/AssetManager.ts
 
 ```typescript
-// src/engine/AssetLoader.ts
-export class AssetLoader {
+// src/engine/AssetManager.ts
+export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
+  private audio = new Map<string, HTMLAudioElement>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -1486,8 +1490,31 @@ export class AssetLoader {
 
   async loadFont(family: string, src: string): Promise<void> {
     const font = new FontFace(family, `url(${src})`);
-    await font.load(); 
-    document.fonts.add(font); 
+    await font.load();
+    document.fonts.add(font);
+  }
+  getAudio(key: string): HTMLAudioElement {
+    const sound = this.audio.get(key);
+    if (!sound) {
+      throw new Error(`Audio not loaded before use: ${key}`);
+    }
+    return sound;
+  }
+
+  loadAudio(key: string, src: string): Promise<HTMLAudioElement> {
+    return new Promise((resolve, reject) => {
+      const sound = new Audio();
+      sound.src = src;
+      sound.oncanplaythrough = () => {
+        this.audio.set(key, sound);
+        resolve(sound);
+      };
+
+      sound.onerror = () => {
+        reject(new Error(`Failed to load ${src}`));
+      };
+      sound.load();
+    });
   }
 }
 
@@ -1496,27 +1523,35 @@ export class AssetLoader {
 ### src/engine/AudioManager.ts
 
 ```typescript
-export class AudioManager {
-    constructor(src: string, volume: number, channel: number) {
-        private channels: string[] = ['soundEffect', 'ambience', 'environment',];
-    }
+//src/engine/AudioManager.ts
 
-    getAudio() {
-        continue
-    }
+import type { AssetManager } from "./AssetManager";
 
-    setVolume() {
-        continue
-    }
-
-    setChannel() {
-        continue
-    }
-
-    playAudio() {
-        continue
-    }
+export enum AudioChannel {
+  Music,
+  Ambience,
+  SFX,
+  Voice,
+  UI,
 }
+
+interface AudioDefinition {
+  id: string;
+  src: string;
+  loop?: boolean;
+  volume?: number;
+}
+
+export class AudioManager {
+  constructor(private assets: AssetManager) {}
+
+  play(sound: AudioDefinition): void {
+    const audio = this.assets.getAudio(sound.id);
+    audio.currentTime = 0;
+    audio.play();
+  }
+}
+
 ```
 
 ### src/engine/Game.ts
@@ -1526,17 +1561,20 @@ export class AudioManager {
 import { Renderer } from "./Renderer";
 import { Input } from "./Input";
 import { StateMachine } from "./StateMachine";
-import { AssetLoader } from "./AssetLoader";
+import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
+import { Audio } from "../assets/audio";
+import { AudioManager } from "./AudioManager";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
   private input: Input;
   private stateMachine: StateMachine;
-  private assetLoader: AssetLoader;
+  private AssetManager: AssetManager;
+  private Audio: AudioManager;
   private context: GameContext;
   private lastTime = 0;
 
@@ -1544,6 +1582,8 @@ export class Game {
     this.canvas = document.createElement("canvas");
     this.canvas.width = 1280;
     this.canvas.height = 720;
+    this.assets = new AssetManager();
+    this.audio = new AudioManager(this.assets);
     document.body.appendChild(this.canvas);
 
     const ctx = this.canvas.getContext("2d");
@@ -1554,18 +1594,19 @@ export class Game {
     this.renderer = new Renderer(ctx);
     this.input = new Input();
     this.stateMachine = new StateMachine();
-    this.assetLoader = new AssetLoader();
+    this.AssetManager = new AssetManager();
 
     this.context = {
       renderer: this.renderer,
       input: this.input,
       changeState: (state) => this.stateMachine.changeState(state),
+      audio: this.audio,
     };
   }
 
   async start(): Promise<void> {
-    await this.assetLoader.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
-
+    await this.AssetManager.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+    await this.AssetManager.loadAudio(Audio.ui.click.id, Audio.ui.click.src);
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -1587,6 +1628,7 @@ export class Game {
 ### src/engine/GameContext.ts
 
 ```typescript
+import type { AudioManager } from "./AudioManager";
 import type { GameState } from "./GameState";
 import type { Input } from "./Input";
 import type { Renderer } from "./Renderer";
@@ -1595,6 +1637,7 @@ export interface GameContext {
   renderer: Renderer;
   input: Input;
   changeState: (state: GameState) => void;
+  audio: AudioManager;
 }
 
 ```
@@ -1816,6 +1859,7 @@ export class WarningState implements GameState {
     this.elapsed += dt;
 
     if (this.context.input.wasPressed("Space")) {
+      this.context.audio.play(Audio.ui.click);
       this.context.changeState(new MenuState(this.context));
     }
   }

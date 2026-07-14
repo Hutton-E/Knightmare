@@ -6,4 +6,4 @@ export const Audio = {
       src: "/audio/error.wav",
     },
   },
-};
+} as const;

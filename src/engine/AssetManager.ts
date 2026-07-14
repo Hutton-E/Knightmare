@@ -1,6 +1,7 @@
 // src/engine/AssetManager.ts
 export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
+  private audio = new Map<string, HTMLAudioElement>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -27,7 +28,27 @@ export class AssetManager {
     await font.load();
     document.fonts.add(font);
   }
-  getAudio(key: string): HTMLAudioElement {}
+  getAudio(key: string): HTMLAudioElement {
+    const sound = this.audio.get(key);
+    if (!sound) {
+      throw new Error(`Audio not loaded before use: ${key}`);
+    }
+    return sound;
+  }
 
-  loadAudio(key: string, src: string): Promise<HTMLAudioElement> {}
+  loadAudio(key: string, src: string): Promise<HTMLAudioElement> {
+    return new Promise((resolve, reject) => {
+      const sound = new Audio();
+      sound.src = src;
+      sound.oncanplaythrough = () => {
+        this.audio.set(key, sound);
+        resolve(sound);
+      };
+
+      sound.onerror = () => {
+        reject(new Error(`Failed to load ${src}`));
+      };
+      sound.load();
+    });
+  }
 }
