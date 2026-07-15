@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-15T16:48:12.788Z
+Generated: 2026-07-15T17:42:01.570Z
 
 ## File Tree
 
@@ -41,7 +41,7 @@ Generated: 2026-07-15T16:48:12.788Z
 - public/audio/blip3.wav
 - public/audio/chimes 2.wav
 - public/audio/circus.wav
-- public/audio/darkness music.wav
+- public/audio/darkness_music.wav
 - public/audio/deep steps.wav
 - public/audio/error.wav
 - public/audio/garble1.wav
@@ -110,6 +110,7 @@ Generated: 2026-07-15T16:48:12.788Z
 - src/main.ts
 - src/states/MenuState.ts
 - src/states/WarningState.ts
+- src/ui/placements.ts
 - src/ui/text.ts
 - tsconfig.json
 ```
@@ -126,7 +127,7 @@ Generated: 2026-07-15T16:48:12.788Z
 - public/audio/ColdPresc B.wav
 - public/audio/COMPUTER_DIGITAL_L2076505.wav
 - public/audio/CROWD_SMALL_CHIL_EC049202.wav
-- public/audio/darkness music.wav
+- public/audio/darkness_music.wav
 - public/audio/deep steps.wav
 - public/audio/DOOR_POUNDING_ME_D0291401.wav
 - public/audio/EerieAmbienceLargeSca_MV005.wav
@@ -1426,10 +1427,10 @@ Polish
 
 export const Animations = {
   menuStatic: {
-    folder: "animation/static/dividedStatic",
-    fps: 60,
+    folder: "animation/static/fullStatic",
+    fps: 30,
     loop: true,
-    opacity: 0.01,
+    opacity: 0.2,
   },
 };
 
@@ -1444,6 +1445,16 @@ export const Sounds = {
     click: {
       id: "click",
       src: "/audio/error.wav",
+      loop: false,
+      volume: 0.35,
+    },
+  },
+  menu: {
+    mainMusic: {
+      id: "dark_music",
+      src: "/audio/darkness_music.wav",
+      loop: true,
+      volume: 0.5,
     },
   },
 } as const;
@@ -1561,6 +1572,7 @@ export class AssetManager {
     await font.load();
     document.fonts.add(font);
   }
+
   getAudio(key: string): HTMLAudioElement {
     const sound = this.audio.get(key);
     if (!sound) {
@@ -1643,8 +1655,18 @@ export class AudioManager {
 
   play(sound: AudioDefinition): void {
     const audio = this.assets.getAudio(sound.id);
+    audio.pause();
     audio.currentTime = 0;
-    audio.play();
+
+    audio.loop = sound.loop ?? false;
+    audio.volume = sound.volume ?? 1;
+    void audio.play();
+  }
+
+  stop(id: string): void {
+    const audio = this.assets.getAudio(id);
+    audio.pause();
+    audio.currentTime = 0;
   }
 }
 
@@ -1701,9 +1723,19 @@ export class Game {
     };
   }
 
+  private async loadSounds(sounds: Record<string, any>): Promise<void> {
+    for (const value of Object.values(sounds)) {
+      if ("id" in value && "src" in value) {
+        await this.assets.loadAudio(value.id, value.src);
+      } else {
+        await this.loadSounds(value);
+      }
+    }
+  }
+
   async start(): Promise<void> {
+    await this.loadSounds(Sounds);
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
-    await this.assets.loadAudio(Sounds.ui.click.id, Sounds.ui.click.src);
     for (const [name, animation] of Object.entries(Animations)) {
       await this.assets.loadAnimation(name, animation.folder);
     }
@@ -1819,7 +1851,7 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
-    opacity: number,
+    opacity = 1,
   ): void {
     this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(image, x, y, width, height);
@@ -1902,6 +1934,7 @@ import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { Animations } from "../assets/animationFrames";
 import { Animation } from "../engine/Animation";
+import { Sounds } from "../assets/audio";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
@@ -1909,6 +1942,7 @@ export class MenuState implements GameState {
   constructor(private context: GameContext) {}
 
   enter(): void {
+    this.context.audio.play(Sounds.menu.mainMusic);
     this.staticAnimation = new Animation(
       this.context.assets.getAnimation("menuStatic"),
       Animations.menuStatic.fps,
@@ -1916,7 +1950,9 @@ export class MenuState implements GameState {
     );
   }
 
-  exit(): void {}
+  exit(): void {
+    this.context.audio.stop(Sounds.menu.mainMusic.id);
+  }
 
   update(dt: number): void {
     this.staticAnimation.update(dt);
@@ -1931,23 +1967,15 @@ export class MenuState implements GameState {
       0,
       renderer.width,
       renderer.height,
+      Animations.menuStatic.opacity,
     );
     renderer.drawText(
-      Text.menu.title,
-      renderer.width / 2,
-      renderer.height / 2 - 40,
+      Text.menu.ui.title,
+      renderer.width / 4,
+      renderer.height / 4,
       {
         align: "center",
-        font: `36px ${Fonts.fnaf.family}`,
-      },
-    );
-    renderer.drawText(
-      Text.menu.prompt,
-      renderer.width / 2,
-      renderer.height / 2 + 20,
-      {
-        align: "center",
-        font: "20px sans-serif",
+        font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
   }
@@ -2008,6 +2036,28 @@ export class WarningState implements GameState {
 
 ```
 
+### src/ui/placements.ts
+
+```typescript
+//src/ui/placements.ts
+
+import { Renderer } from "../engine/Renderer";
+
+export const Placements = {
+  windowSize: {
+    ninetwentyteneighty: {
+      horizontal: {
+        //far left, middle left, middle, middle right, far right
+      },
+      vertical: {
+        //far up, middle up, middle, middle down, far down
+      },
+    },
+  },
+};
+
+```
+
 ### src/ui/text.ts
 
 ```typescript
@@ -2024,8 +2074,15 @@ export const Text = {
     ],
   },
   menu: {
-    title: "FIVE NIGHTS AT ...",
-    prompt: "PRESS SPACE TO START",
+    ui: {
+      title: "KNIGHTMARE",
+      start: "START",
+      options: "OPTIONS",
+      quit: "QUIT",
+    },
+    smallSize: 20,
+    medSize: 40,
+    largeSize: 60,
   },
 } as const;
 

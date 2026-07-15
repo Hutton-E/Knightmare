@@ -41,21 +41,12 @@ export class MenuState implements GameState {
       Animations.menuStatic.opacity,
     );
     renderer.drawText(
-      Text.menu.title,
-      renderer.width / 2,
-      renderer.height / 2 - 40,
+      Text.menu.ui.title,
+      renderer.width / 4,
+      renderer.height / 4,
       {
         align: "center",
-        font: `36px ${Fonts.fnaf.family}`,
-      },
-    );
-    renderer.drawText(
-      Text.menu.prompt,
-      renderer.width / 2,
-      renderer.height / 2 + 20,
-      {
-        align: "center",
-        font: "20px sans-serif",
+        font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
   }

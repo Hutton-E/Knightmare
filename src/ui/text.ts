@@ -11,7 +11,14 @@ export const Text = {
     ],
   },
   menu: {
-    title: "FIVE NIGHTS AT ...",
-    prompt: "PRESS SPACE TO START",
+    ui: {
+      title: "KNIGHTMARE",
+      start: "START",
+      options: "OPTIONS",
+      quit: "QUIT",
+    },
+    smallSize: 20,
+    medSize: 40,
+    largeSize: 60,
   },
 } as const;
