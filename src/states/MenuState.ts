@@ -3,21 +3,43 @@ import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
+import { Animations } from "../assets/animationFrames";
+import { Animation } from "../engine/Animation";
+import { Sounds } from "../assets/audio";
 
 export class MenuState implements GameState {
+  private staticAnimation!: Animation;
+
   constructor(private context: GameContext) {}
 
   enter(): void {
-    console.log("Entered Menu");
+    this.context.audio.play(Sounds.menu.mainMusic);
+    this.staticAnimation = new Animation(
+      this.context.assets.getAnimation("menuStatic"),
+      Animations.menuStatic.fps,
+      Animations.menuStatic.loop,
+    );
   }
 
-  exit(): void {}
+  exit(): void {
+    this.context.audio.stop(Sounds.menu.mainMusic.id);
+  }
 
-  update(dt: number): void {}
+  update(dt: number): void {
+    this.staticAnimation.update(dt);
+  }
 
   render(): void {
     const { renderer } = this.context;
     renderer.clear();
+    renderer.draw(
+      this.staticAnimation.getFrame(),
+      0,
+      0,
+      renderer.width,
+      renderer.height,
+      Animations.menuStatic.opacity,
+    );
     renderer.drawText(
       Text.menu.title,
       renderer.width / 2,

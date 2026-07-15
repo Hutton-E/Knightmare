@@ -6,8 +6,9 @@ import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
-import { Audio } from "../assets/audio";
+import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
+import { Animations } from "../assets/animationFrames";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -41,12 +42,26 @@ export class Game {
       input: this.input,
       changeState: (state) => this.stateMachine.changeState(state),
       audio: this.audio,
+      assets: this.assets,
     };
   }
 
+  private async loadSounds(sounds: Record<string, any>): Promise<void> {
+    for (const value of Object.values(sounds)) {
+      if ("id" in value && "src" in value) {
+        await this.assets.loadAudio(value.id, value.src);
+      } else {
+        await this.loadSounds(value);
+      }
+    }
+  }
+
   async start(): Promise<void> {
+    await this.loadSounds(Sounds);
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
-    await this.assets.loadAudio(Audio.ui.click.id, Audio.ui.click.src);
+    for (const [name, animation] of Object.entries(Animations)) {
+      await this.assets.loadAnimation(name, animation.folder);
+    }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }

@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-14T22:00:47.612Z
+Generated: 2026-07-15T16:48:12.788Z
 
 ## File Tree
 
@@ -12,33 +12,6 @@ Generated: 2026-07-14T22:00:47.612Z
 - package-lock.json
 - package.json
 - project-snapshot.md
-- public/animation/static/Divided Static/10.png
-- public/animation/static/Divided Static/21.png
-- public/animation/static/Divided Static/22.png
-- public/animation/static/Divided Static/25.png
-- public/animation/static/Divided Static/4.png
-- public/animation/static/Divided Static/430.png
-- public/animation/static/Divided Static/434.png
-- public/animation/static/Divided Static/435.png
-- public/animation/static/Divided Static/436.png
-- public/animation/static/Divided Static/437.png
-- public/animation/static/Divided Static/438.png
-- public/animation/static/Divided Static/439.png
-- public/animation/static/Divided Static/6.png
-- public/animation/static/Divided Static/8.png
-- public/animation/static/Divided Static/9.png
-- public/animation/static/Full Static/12.png
-- public/animation/static/Full Static/13.png
-- public/animation/static/Full Static/14.png
-- public/animation/static/Full Static/15.png
-- public/animation/static/Full Static/16.png
-- public/animation/static/Full Static/17.png
-- public/animation/static/Full Static/18.png
-- public/animation/static/Full Static/20.png
-- public/animation/static/Menu/431.png
-- public/animation/static/Menu/440.png
-- public/animation/static/Menu/441.png
-- public/animation/static/Menu/442.png
 - public/audio/BallastHumMedium2.wav
 - public/audio/Buzz_Fan_Florescent2.wav
 - public/audio/CAMERA_VIDEO_LOA_60105303.wav
@@ -94,9 +67,38 @@ Generated: 2026-07-14T22:00:47.612Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
+- src/assets/animation/static/dividedStatic/10.png
+- src/assets/animation/static/dividedStatic/21.png
+- src/assets/animation/static/dividedStatic/22.png
+- src/assets/animation/static/dividedStatic/25.png
+- src/assets/animation/static/dividedStatic/4.png
+- src/assets/animation/static/dividedStatic/430.png
+- src/assets/animation/static/dividedStatic/434.png
+- src/assets/animation/static/dividedStatic/435.png
+- src/assets/animation/static/dividedStatic/436.png
+- src/assets/animation/static/dividedStatic/437.png
+- src/assets/animation/static/dividedStatic/438.png
+- src/assets/animation/static/dividedStatic/439.png
+- src/assets/animation/static/dividedStatic/6.png
+- src/assets/animation/static/dividedStatic/8.png
+- src/assets/animation/static/dividedStatic/9.png
+- src/assets/animation/static/fullStatic/12.png
+- src/assets/animation/static/fullStatic/13.png
+- src/assets/animation/static/fullStatic/14.png
+- src/assets/animation/static/fullStatic/15.png
+- src/assets/animation/static/fullStatic/16.png
+- src/assets/animation/static/fullStatic/17.png
+- src/assets/animation/static/fullStatic/18.png
+- src/assets/animation/static/fullStatic/20.png
+- src/assets/animation/static/menu/431.png
+- src/assets/animation/static/menu/440.png
+- src/assets/animation/static/menu/441.png
+- src/assets/animation/static/menu/442.png
+- src/assets/animationFrames.ts
 - src/assets/audio.ts
 - src/assets/fonts.ts
 - src/counter.ts
+- src/engine/Animation.ts
 - src/engine/AssetManager.ts
 - src/engine/AudioManager.ts
 - src/engine/Game.ts
@@ -114,33 +116,6 @@ Generated: 2026-07-14T22:00:47.612Z
 
 ## Binary / asset files (not included, listed for context)
 
-- public/animation/static/Divided Static/10.png
-- public/animation/static/Divided Static/21.png
-- public/animation/static/Divided Static/22.png
-- public/animation/static/Divided Static/25.png
-- public/animation/static/Divided Static/4.png
-- public/animation/static/Divided Static/430.png
-- public/animation/static/Divided Static/434.png
-- public/animation/static/Divided Static/435.png
-- public/animation/static/Divided Static/436.png
-- public/animation/static/Divided Static/437.png
-- public/animation/static/Divided Static/438.png
-- public/animation/static/Divided Static/439.png
-- public/animation/static/Divided Static/6.png
-- public/animation/static/Divided Static/8.png
-- public/animation/static/Divided Static/9.png
-- public/animation/static/Full Static/12.png
-- public/animation/static/Full Static/13.png
-- public/animation/static/Full Static/14.png
-- public/animation/static/Full Static/15.png
-- public/animation/static/Full Static/16.png
-- public/animation/static/Full Static/17.png
-- public/animation/static/Full Static/18.png
-- public/animation/static/Full Static/20.png
-- public/animation/static/Menu/431.png
-- public/animation/static/Menu/440.png
-- public/animation/static/Menu/441.png
-- public/animation/static/Menu/442.png
 - public/audio/ambience2.wav
 - public/audio/BallastHumMedium2.wav
 - public/audio/blip3.wav
@@ -196,6 +171,33 @@ Generated: 2026-07-14T22:00:47.612Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
+- src/assets/animation/static/dividedStatic/10.png
+- src/assets/animation/static/dividedStatic/21.png
+- src/assets/animation/static/dividedStatic/22.png
+- src/assets/animation/static/dividedStatic/25.png
+- src/assets/animation/static/dividedStatic/4.png
+- src/assets/animation/static/dividedStatic/430.png
+- src/assets/animation/static/dividedStatic/434.png
+- src/assets/animation/static/dividedStatic/435.png
+- src/assets/animation/static/dividedStatic/436.png
+- src/assets/animation/static/dividedStatic/437.png
+- src/assets/animation/static/dividedStatic/438.png
+- src/assets/animation/static/dividedStatic/439.png
+- src/assets/animation/static/dividedStatic/6.png
+- src/assets/animation/static/dividedStatic/8.png
+- src/assets/animation/static/dividedStatic/9.png
+- src/assets/animation/static/fullStatic/12.png
+- src/assets/animation/static/fullStatic/13.png
+- src/assets/animation/static/fullStatic/14.png
+- src/assets/animation/static/fullStatic/15.png
+- src/assets/animation/static/fullStatic/16.png
+- src/assets/animation/static/fullStatic/17.png
+- src/assets/animation/static/fullStatic/18.png
+- src/assets/animation/static/fullStatic/20.png
+- src/assets/animation/static/menu/431.png
+- src/assets/animation/static/menu/440.png
+- src/assets/animation/static/menu/441.png
+- src/assets/animation/static/menu/442.png
 
 ## Other files (unrecognized extension, not included)
 
@@ -1417,11 +1419,27 @@ Polish
 
 ```
 
+### src/assets/animationFrames.ts
+
+```typescript
+// src/assets/animationFrames.ts
+
+export const Animations = {
+  menuStatic: {
+    folder: "animation/static/dividedStatic",
+    fps: 60,
+    loop: true,
+    opacity: 0.01,
+  },
+};
+
+```
+
 ### src/assets/audio.ts
 
 ```typescript
 // src/assets/audio.ts
-export const Audio = {
+export const Sounds = {
   ui: {
     click: {
       id: "click",
@@ -1460,6 +1478,55 @@ export function setupCounter(element: HTMLButtonElement) {
 
 ```
 
+### src/engine/Animation.ts
+
+```typescript
+// src/engine/animation.ts
+
+export class Animation {
+  private currentFrame = 0;
+  private timer = 0;
+  private finished = false;
+
+  constructor(
+    private frames: HTMLImageElement[],
+    private fps: number,
+    private loop: boolean,
+  ) {}
+
+  update(dt: number): void {
+    this.timer += dt;
+    const frameDuration = 1 / this.fps;
+    while (this.timer >= frameDuration) {
+      this.timer -= frameDuration;
+      this.currentFrame++;
+      if (this.currentFrame >= this.frames.length) {
+        if (this.loop) {
+          this.currentFrame = 0;
+        } else {
+          this.currentFrame = this.frames.length - 1;
+          this.finished = true;
+        }
+      }
+    }
+  }
+
+  getFrame(): HTMLImageElement {
+    return this.frames[this.currentFrame];
+  }
+
+  reset(): void {
+    this.currentFrame = 0;
+    this.timer = 0;
+  }
+
+  isFinished(): boolean {
+    return this.finished;
+  }
+}
+
+```
+
 ### src/engine/AssetManager.ts
 
 ```typescript
@@ -1467,6 +1534,7 @@ export function setupCounter(element: HTMLButtonElement) {
 export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
   private audio = new Map<string, HTMLAudioElement>();
+  private animations = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -1515,6 +1583,34 @@ export class AssetManager {
       };
       sound.load();
     });
+  }
+
+  async loadAnimation(name: string, folder: string) {
+    const files = import.meta.glob("../assets/animation/**/*.png", {
+      eager: true,
+      import: "default",
+    });
+
+    const paths = Object.keys(files).filter((path) => path.includes(folder));
+    paths.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (paths.length === 0) {
+      throw new Error(`No animation found in '${folder}'`);
+    }
+    const images = await Promise.all(
+      paths.map((path) => this.loadImage(path, files[path] as string)),
+    );
+
+    this.animations.set(name, images);
+  }
+
+  getAnimation(key: string): HTMLImageElement[] {
+    const animation = this.animations.get(key);
+
+    if (!animation) {
+      throw new Error(`Animation '${key}' not loaded.`);
+    }
+
+    return animation;
   }
 }
 
@@ -1565,16 +1661,17 @@ import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
-import { Audio } from "../assets/audio";
+import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
+import { Animations } from "../assets/animationFrames";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
   private input: Input;
   private stateMachine: StateMachine;
-  private AssetManager: AssetManager;
-  private Audio: AudioManager;
+  private assets: AssetManager;
+  private audio: AudioManager;
   private context: GameContext;
   private lastTime = 0;
 
@@ -1594,19 +1691,22 @@ export class Game {
     this.renderer = new Renderer(ctx);
     this.input = new Input();
     this.stateMachine = new StateMachine();
-    this.AssetManager = new AssetManager();
 
     this.context = {
       renderer: this.renderer,
       input: this.input,
       changeState: (state) => this.stateMachine.changeState(state),
       audio: this.audio,
+      assets: this.assets,
     };
   }
 
   async start(): Promise<void> {
-    await this.AssetManager.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
-    await this.AssetManager.loadAudio(Audio.ui.click.id, Audio.ui.click.src);
+    await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+    await this.assets.loadAudio(Sounds.ui.click.id, Sounds.ui.click.src);
+    for (const [name, animation] of Object.entries(Animations)) {
+      await this.assets.loadAnimation(name, animation.folder);
+    }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -1628,6 +1728,7 @@ export class Game {
 ### src/engine/GameContext.ts
 
 ```typescript
+import type { AssetManager } from "./AssetManager";
 import type { AudioManager } from "./AudioManager";
 import type { GameState } from "./GameState";
 import type { Input } from "./Input";
@@ -1638,6 +1739,7 @@ export interface GameContext {
   input: Input;
   changeState: (state: GameState) => void;
   audio: AudioManager;
+  assets: AssetManager;
 }
 
 ```
@@ -1717,10 +1819,13 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
+    opacity: number,
   ): void {
+    this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(image, x, y, width, height);
+    this.ctx.globalAlpha = 1;
   }
-  
+
   drawText(
     text: string,
     x: number,
@@ -1795,21 +1900,38 @@ import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
+import { Animations } from "../assets/animationFrames";
+import { Animation } from "../engine/Animation";
 
 export class MenuState implements GameState {
+  private staticAnimation!: Animation;
+
   constructor(private context: GameContext) {}
 
   enter(): void {
-    console.log("Entered Menu");
+    this.staticAnimation = new Animation(
+      this.context.assets.getAnimation("menuStatic"),
+      Animations.menuStatic.fps,
+      Animations.menuStatic.loop,
+    );
   }
 
   exit(): void {}
 
-  update(dt: number): void {}
+  update(dt: number): void {
+    this.staticAnimation.update(dt);
+  }
 
   render(): void {
     const { renderer } = this.context;
     renderer.clear();
+    renderer.draw(
+      this.staticAnimation.getFrame(),
+      0,
+      0,
+      renderer.width,
+      renderer.height,
+    );
     renderer.drawText(
       Text.menu.title,
       renderer.width / 2,
@@ -1841,6 +1963,7 @@ import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
+import { Sounds } from "../assets/audio";
 
 const FADE_DURATION = 5;
 
@@ -1859,7 +1982,7 @@ export class WarningState implements GameState {
     this.elapsed += dt;
 
     if (this.context.input.wasPressed("Space")) {
-      this.context.audio.play(Audio.ui.click);
+      this.context.audio.play(Sounds.ui.click);
       this.context.changeState(new MenuState(this.context));
     }
   }

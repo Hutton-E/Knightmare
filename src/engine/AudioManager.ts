@@ -22,7 +22,17 @@ export class AudioManager {
 
   play(sound: AudioDefinition): void {
     const audio = this.assets.getAudio(sound.id);
+    audio.pause();
     audio.currentTime = 0;
-    audio.play();
+
+    audio.loop = sound.loop ?? false;
+    audio.volume = sound.volume ?? 1;
+    void audio.play();
+  }
+
+  stop(id: string): void {
+    const audio = this.assets.getAudio(id);
+    audio.pause();
+    audio.currentTime = 0;
   }
 }

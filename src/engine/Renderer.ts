@@ -20,10 +20,13 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
+    opacity = 1,
   ): void {
+    this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(image, x, y, width, height);
+    this.ctx.globalAlpha = 1;
   }
-  
+
   drawText(
     text: string,
     x: number,
