@@ -53,4 +53,15 @@ export class Renderer {
     this.ctx.fillText(text, x, y);
     this.ctx.restore();
   }
+
+  measureText(text: string, font: string) {
+    this.ctx.save();
+    this.ctx.font = font;
+
+    const metrics = this.ctx.measureText(text);
+
+    this.ctx.restore();
+
+    return metrics;
+  }
 }

@@ -19,6 +19,6 @@ export const Text = {
     },
     smallSize: 20,
     medSize: 40,
-    largeSize: 60,
+    largeSize: 75,
   },
 } as const;

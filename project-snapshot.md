@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-15T17:42:01.570Z
+Generated: 2026-07-15T21:00:05.329Z
 
 ## File Tree
 
@@ -110,6 +110,7 @@ Generated: 2026-07-15T17:42:01.570Z
 - src/main.ts
 - src/states/MenuState.ts
 - src/states/WarningState.ts
+- src/ui/button.ts
 - src/ui/placements.ts
 - src/ui/text.ts
 - tsconfig.json
@@ -1711,7 +1712,7 @@ export class Game {
     }
 
     this.renderer = new Renderer(ctx);
-    this.input = new Input();
+    this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
 
     this.context = {
@@ -1794,10 +1795,44 @@ export interface GameState {
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
+  private mouseX = 0;
+  private mouseY = 0;
+  private mousePressed = false;
+  private mouseClicked = false;
 
-  constructor() {
+  constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", (e) => this.onKeyDown(e));
     window.addEventListener("keyup", (e) => this.onKeyUp(e));
+    window.addEventListener("mousemove", (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+
+      this.mouseX = ((e.clientX - rect.left) * canvas.width) / rect.width;
+      this.mouseY = ((e.clientY - rect.top) * canvas.height) / rect.height;
+    });
+    window.addEventListener("mousedown", () => {
+      this.mousePressed = true;
+      this.mouseClicked = true;
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.mousePressed = false;
+    });
+  }
+
+  getMouseX() {
+    return this.mouseX;
+  }
+
+  getMouseY() {
+    return this.mouseY;
+  }
+
+  isMouseDown() {
+    return this.mousePressed;
+  }
+
+  wasMouseClicked() {
+    return this.mouseClicked;
   }
 
   private onKeyDown(e: KeyboardEvent): void {
@@ -1821,6 +1856,7 @@ export class Input {
 
   endFrame(): void {
     this.keysPressedThisFrame.clear();
+    this.mouseClicked = false;
   }
 }
 
@@ -1884,6 +1920,17 @@ export class Renderer {
     this.ctx.fillText(text, x, y);
     this.ctx.restore();
   }
+
+  measureText(text: string, font: string) {
+    this.ctx.save();
+    this.ctx.font = font;
+
+    const metrics = this.ctx.measureText(text);
+
+    this.ctx.restore();
+
+    return metrics;
+  }
 }
 
 ```
@@ -1935,9 +1982,33 @@ import { Fonts } from "../assets/fonts";
 import { Animations } from "../assets/animationFrames";
 import { Animation } from "../engine/Animation";
 import { Sounds } from "../assets/audio";
+import { Button } from "../ui/button";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
+  private buttons = [
+    new Button(
+      `${Text.menu.ui.start}`,
+      640,
+      500,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => console.log("Start"),
+    ),
+    new Button(
+      `${Text.menu.ui.options}`,
+      640,
+      450,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => console.log("Options"),
+    ),
+    new Button(
+      `${Text.menu.ui.quit}`,
+      640,
+      400,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => window.close(),
+    ),
+  ];
 
   constructor(private context: GameContext) {}
 
@@ -1959,8 +2030,10 @@ export class MenuState implements GameState {
   }
 
   render(): void {
-    const { renderer } = this.context;
+    const { renderer, input } = this.context;
+
     renderer.clear();
+
     renderer.draw(
       this.staticAnimation.getFrame(),
       0,
@@ -1969,6 +2042,7 @@ export class MenuState implements GameState {
       renderer.height,
       Animations.menuStatic.opacity,
     );
+
     renderer.drawText(
       Text.menu.ui.title,
       renderer.width / 4,
@@ -1978,6 +2052,11 @@ export class MenuState implements GameState {
         font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
+
+    for (const button of this.buttons) {
+      button.update(renderer, this.context.input);
+      button.render(renderer);
+    }
   }
 }
 
@@ -2031,6 +2110,50 @@ export class WarningState implements GameState {
       });
       y += 40;
     }
+  }
+}
+
+```
+
+### src/ui/button.ts
+
+```typescript
+// src/ui/Button.ts
+
+import type { Renderer } from "../engine/Renderer";
+
+export class Button {
+  constructor(
+    private text: string,
+    private x: number,
+    private y: number,
+    private font: string,
+    private callback: () => void,
+  ) {}
+
+  update(renderer: Renderer, input: Input) {
+    const size = renderer.measureText(this.text, this.font);
+
+    const width = size.width;
+    const height = 40;
+
+    this.hovered =
+      input.getMouseX() >= this.x - width / 2 &&
+      input.getMouseX() <= this.x + width / 2 &&
+      input.getMouseY() >= this.y - height &&
+      input.getMouseY() <= this.y;
+
+    if (this.hovered && input.wasMouseClicked()) {
+      this.callback();
+    }
+  }
+
+  render(renderer: Renderer) {
+    renderer.drawText(this.text, this.x, this.y, {
+      align: "center",
+      font: this.font,
+      color: this.hovered ? "#FFD700" : "white",
+    });
   }
 }
 
