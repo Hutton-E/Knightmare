@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-13T22:05:45.428Z
+Generated: 2026-07-16T20:45:53.675Z
 
 ## File Tree
 
@@ -12,33 +12,6 @@ Generated: 2026-07-13T22:05:45.428Z
 - package-lock.json
 - package.json
 - project-snapshot.md
-- public/animation/static/Divided Static/10.png
-- public/animation/static/Divided Static/21.png
-- public/animation/static/Divided Static/22.png
-- public/animation/static/Divided Static/25.png
-- public/animation/static/Divided Static/4.png
-- public/animation/static/Divided Static/430.png
-- public/animation/static/Divided Static/434.png
-- public/animation/static/Divided Static/435.png
-- public/animation/static/Divided Static/436.png
-- public/animation/static/Divided Static/437.png
-- public/animation/static/Divided Static/438.png
-- public/animation/static/Divided Static/439.png
-- public/animation/static/Divided Static/6.png
-- public/animation/static/Divided Static/8.png
-- public/animation/static/Divided Static/9.png
-- public/animation/static/Full Static/12.png
-- public/animation/static/Full Static/13.png
-- public/animation/static/Full Static/14.png
-- public/animation/static/Full Static/15.png
-- public/animation/static/Full Static/16.png
-- public/animation/static/Full Static/17.png
-- public/animation/static/Full Static/18.png
-- public/animation/static/Full Static/20.png
-- public/animation/static/Menu/431.png
-- public/animation/static/Menu/440.png
-- public/animation/static/Menu/441.png
-- public/animation/static/Menu/442.png
 - public/audio/BallastHumMedium2.wav
 - public/audio/Buzz_Fan_Florescent2.wav
 - public/audio/CAMERA_VIDEO_LOA_60105303.wav
@@ -68,7 +41,7 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/audio/blip3.wav
 - public/audio/chimes 2.wav
 - public/audio/circus.wav
-- public/audio/darkness music.wav
+- public/audio/darkness_music.wav
 - public/audio/deep steps.wav
 - public/audio/error.wav
 - public/audio/garble1.wav
@@ -94,77 +67,62 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
-- public/sprites/intermittent/Newspaper.png
+- src/assets/animation/static/dividedStatic/10.png
+- src/assets/animation/static/dividedStatic/21.png
+- src/assets/animation/static/dividedStatic/22.png
+- src/assets/animation/static/dividedStatic/25.png
+- src/assets/animation/static/dividedStatic/4.png
+- src/assets/animation/static/dividedStatic/430.png
+- src/assets/animation/static/dividedStatic/434.png
+- src/assets/animation/static/dividedStatic/435.png
+- src/assets/animation/static/dividedStatic/436.png
+- src/assets/animation/static/dividedStatic/437.png
+- src/assets/animation/static/dividedStatic/438.png
+- src/assets/animation/static/dividedStatic/439.png
+- src/assets/animation/static/dividedStatic/6.png
+- src/assets/animation/static/dividedStatic/8.png
+- src/assets/animation/static/dividedStatic/9.png
+- src/assets/animation/static/fullStatic/12.png
+- src/assets/animation/static/fullStatic/13.png
+- src/assets/animation/static/fullStatic/14.png
+- src/assets/animation/static/fullStatic/15.png
+- src/assets/animation/static/fullStatic/16.png
+- src/assets/animation/static/fullStatic/17.png
+- src/assets/animation/static/fullStatic/18.png
+- src/assets/animation/static/fullStatic/20.png
+- src/assets/animation/static/menu/431.png
+- src/assets/animation/static/menu/440.png
+- src/assets/animation/static/menu/441.png
+- src/assets/animation/static/menu/442.png
+- src/assets/animationFrames.ts
 - src/assets/audio.ts
 - src/assets/fonts.ts
 - src/assets/images.ts
-- src/assets/shaders.ts
+- src/assets/images/menu/full_endo.png
+- src/assets/images/menu/half_endo.png
+- src/assets/images/menu/no_endo.png
 - src/counter.ts
-- src/data/character.json
-- src/data/nights.json
-- src/data/rooms.json
-- src/data/settings.json
-- src/engine/AssetLoader.ts
+- src/engine/Animation.ts
+- src/engine/AssetManager.ts
 - src/engine/AudioManager.ts
 - src/engine/Game.ts
 - src/engine/GameContext.ts
+- src/engine/GameState.ts
 - src/engine/Input.ts
 - src/engine/Renderer.ts
 - src/engine/StateMachine.ts
-- src/engine/Time.ts
-- src/entities/camera.ts
-- src/entities/door.ts
-- src/entities/office.ts
-- src/entities/victor.ts
 - src/main.ts
-- src/states/GameOverState.ts
-- src/states/GameState.ts
+- src/state_files/menu/MenuBackdrop.ts
 - src/states/MenuState.ts
-- src/states/NightState.ts
-- src/states/PauseState.ts
 - src/states/WarningState.ts
-- src/systems/aiSystem.ts
-- src/systems/cameraSystem.ts
-- src/systems/clockSystem.ts
-- src/systems/doorSystem.ts
-- src/systems/powerSystem.ts
-- src/types/cameraData.ts
-- src/types/characterData.ts
-- src/types/nightData.ts
-- src/types/roomData.ts
+- src/ui/button.ts
+- src/ui/placements.ts
 - src/ui/text.ts
 - tsconfig.json
 ```
 
 ## Binary / asset files (not included, listed for context)
 
-- public/animation/static/Divided Static/10.png
-- public/animation/static/Divided Static/21.png
-- public/animation/static/Divided Static/22.png
-- public/animation/static/Divided Static/25.png
-- public/animation/static/Divided Static/4.png
-- public/animation/static/Divided Static/430.png
-- public/animation/static/Divided Static/434.png
-- public/animation/static/Divided Static/435.png
-- public/animation/static/Divided Static/436.png
-- public/animation/static/Divided Static/437.png
-- public/animation/static/Divided Static/438.png
-- public/animation/static/Divided Static/439.png
-- public/animation/static/Divided Static/6.png
-- public/animation/static/Divided Static/8.png
-- public/animation/static/Divided Static/9.png
-- public/animation/static/Full Static/12.png
-- public/animation/static/Full Static/13.png
-- public/animation/static/Full Static/14.png
-- public/animation/static/Full Static/15.png
-- public/animation/static/Full Static/16.png
-- public/animation/static/Full Static/17.png
-- public/animation/static/Full Static/18.png
-- public/animation/static/Full Static/20.png
-- public/animation/static/Menu/431.png
-- public/animation/static/Menu/440.png
-- public/animation/static/Menu/441.png
-- public/animation/static/Menu/442.png
 - public/audio/ambience2.wav
 - public/audio/BallastHumMedium2.wav
 - public/audio/blip3.wav
@@ -175,7 +133,7 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/audio/ColdPresc B.wav
 - public/audio/COMPUTER_DIGITAL_L2076505.wav
 - public/audio/CROWD_SMALL_CHIL_EC049202.wav
-- public/audio/darkness music.wav
+- public/audio/darkness_music.wav
 - public/audio/deep steps.wav
 - public/audio/DOOR_POUNDING_ME_D0291401.wav
 - public/audio/EerieAmbienceLargeSca_MV005.wav
@@ -220,7 +178,36 @@ Generated: 2026-07-13T22:05:45.428Z
 - public/favicon.svg
 - public/icons.svg
 - public/sprites/fonts/FiveKnightsAtFreddys.ttf
-- public/sprites/intermittent/Newspaper.png
+- src/assets/animation/static/dividedStatic/10.png
+- src/assets/animation/static/dividedStatic/21.png
+- src/assets/animation/static/dividedStatic/22.png
+- src/assets/animation/static/dividedStatic/25.png
+- src/assets/animation/static/dividedStatic/4.png
+- src/assets/animation/static/dividedStatic/430.png
+- src/assets/animation/static/dividedStatic/434.png
+- src/assets/animation/static/dividedStatic/435.png
+- src/assets/animation/static/dividedStatic/436.png
+- src/assets/animation/static/dividedStatic/437.png
+- src/assets/animation/static/dividedStatic/438.png
+- src/assets/animation/static/dividedStatic/439.png
+- src/assets/animation/static/dividedStatic/6.png
+- src/assets/animation/static/dividedStatic/8.png
+- src/assets/animation/static/dividedStatic/9.png
+- src/assets/animation/static/fullStatic/12.png
+- src/assets/animation/static/fullStatic/13.png
+- src/assets/animation/static/fullStatic/14.png
+- src/assets/animation/static/fullStatic/15.png
+- src/assets/animation/static/fullStatic/16.png
+- src/assets/animation/static/fullStatic/17.png
+- src/assets/animation/static/fullStatic/18.png
+- src/assets/animation/static/fullStatic/20.png
+- src/assets/animation/static/menu/431.png
+- src/assets/animation/static/menu/440.png
+- src/assets/animation/static/menu/441.png
+- src/assets/animation/static/menu/442.png
+- src/assets/images/menu/full_endo.png
+- src/assets/images/menu/half_endo.png
+- src/assets/images/menu/no_endo.png
 
 ## Other files (unrecognized extension, not included)
 
@@ -1442,9 +1429,51 @@ Polish
 
 ```
 
+### src/assets/animationFrames.ts
+
+```typescript
+// src/assets/animationFrames.ts
+
+export const Animations = {
+  menuStatic: {
+    folder: "animation/static/fullStatic",
+    fps: 30,
+    loop: true,
+    opacity: 0.2,
+  },
+
+  menuBlips: {
+    folder: "animation/static/dividedStatic",
+    fps: 30,
+    loop: true,
+    opacity: 0.25,
+  },
+};
+
+```
+
 ### src/assets/audio.ts
 
 ```typescript
+// src/assets/audio.ts
+export const Sounds = {
+  ui: {
+    click: {
+      id: "click",
+      src: "/audio/error.wav",
+      loop: false,
+      volume: 0.35,
+    },
+  },
+  menu: {
+    mainMusic: {
+      id: "dark_music",
+      src: "/audio/darkness_music.wav",
+      loop: true,
+      volume: 0.5,
+    },
+  },
+} as const;
 
 ```
 
@@ -1454,8 +1483,8 @@ Polish
 // src/assets/fonts.ts
 export const Fonts = {
   fnaf: {
-    family: "FiveNightsAtFreddys", // the name YOU choose to refer to it by in CSS/canvas
-    src: "/fonts/FiveKnightsAtFreddys.ttf", // update to match the real extracted filename
+    family: "FiveNightsAtFreddys",
+    src: "/sprites/fonts/FiveKnightsAtFreddys.ttf",
   },
 } as const;
 
@@ -1464,12 +1493,14 @@ export const Fonts = {
 ### src/assets/images.ts
 
 ```typescript
+// src/assets/images.ts
 
-```
-
-### src/assets/shaders.ts
-
-```typescript
+export const Images = {
+  menuBackdrop: {
+    folder: "images/menu",
+    opacity: 0.35,
+  },
+} as const;
 
 ```
 
@@ -1488,36 +1519,132 @@ export function setupCounter(element: HTMLButtonElement) {
 
 ```
 
-### src/data/character.json
-
-```json
-
-```
-
-### src/data/nights.json
-
-```json
-
-```
-
-### src/data/rooms.json
-
-```json
-
-```
-
-### src/data/settings.json
-
-```json
-
-```
-
-### src/engine/AssetLoader.ts
+### src/engine/Animation.ts
 
 ```typescript
-// src/engine/AssetLoader.ts
-export class AssetLoader {
+// src/engine/animation.ts
+
+import type { Renderer } from "./Renderer";
+
+export class Animation {
+  private currentFrame = 0;
+  private timer = 0;
+  private finished = false;
+
+  constructor(
+    private frames: HTMLImageElement[],
+    private fps: number,
+    private loop: boolean,
+  ) {}
+
+  update(dt: number): void {
+    this.timer += dt;
+    const frameDuration = 1 / this.fps;
+    while (this.timer >= frameDuration) {
+      this.timer -= frameDuration;
+      this.currentFrame++;
+      if (this.currentFrame >= this.frames.length) {
+        if (this.loop) {
+          this.currentFrame = 0;
+        } else {
+          this.currentFrame = this.frames.length - 1;
+          this.finished = true;
+        }
+      }
+    }
+  }
+
+  getFrame(): HTMLImageElement {
+    return this.frames[this.currentFrame];
+  }
+
+  reset(): void {
+    this.currentFrame = 0;
+    this.timer = 0;
+  }
+
+  isFinished(): boolean {
+    return this.finished;
+  }
+}
+
+export class RandomBlipEffect {
+  private currentFrame: HTMLImageElement | null = null;
+
+  private timer = 0;
+  private nextFlash = 0;
+  private flashTimer = 0;
+
+  constructor(private frames: HTMLImageElement[]) {
+    this.scheduleNextFlash();
+  }
+
+  private scheduleNextFlash(): void {
+    this.nextFlash = Math.random() * 1 + 0.2;
+  }
+
+  update(dt: number): void {
+    this.timer += dt;
+
+    if (this.flashTimer > 0) {
+      this.flashTimer -= dt;
+
+      if (this.flashTimer <= 0) {
+        this.currentFrame = null;
+      }
+    }
+
+    if (this.timer >= this.nextFlash) {
+      const index = Math.floor(Math.random() * this.frames.length);
+
+      this.currentFrame = this.frames[index];
+
+      this.flashTimer = 0.08;
+
+      this.timer = 0;
+      this.scheduleNextFlash();
+    }
+  }
+
+  getFrame(): HTMLImageElement | null {
+    return this.currentFrame;
+  }
+}
+
+export class ScanlineEffect {
+  private y = 0;
+  constructor(
+    private screenHeight: number,
+    private speed = 50,
+    private thickness = 50,
+    private opacity = 0.15,
+  ) {}
+
+  update(dt: number): void {
+    this.y += this.speed * dt;
+
+    if (this.y > this.screenHeight) {
+      this.y = -this.thickness;
+    }
+  }
+
+  render(renderer: Renderer): void {
+    renderer.drawHorizontalLine(this.y, this.thickness, this.opacity);
+  }
+}
+
+```
+
+### src/engine/AssetManager.ts
+
+```typescript
+// src/engine/AssetManager.ts
+export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
+  private audio = new Map<string, HTMLAudioElement>();
+  private animations = new Map<string, HTMLImageElement[]>();
+  private imageSets = new Map<string, HTMLImageElement[]>();
+  private imageFolders = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -1541,8 +1668,101 @@ export class AssetLoader {
 
   async loadFont(family: string, src: string): Promise<void> {
     const font = new FontFace(family, `url(${src})`);
-    await font.load(); // resolves once the font data is actually downloaded/parsed
-    document.fonts.add(font); // registers it so CSS/canvas can use the family name
+    await font.load();
+    document.fonts.add(font);
+  }
+
+  getAudio(key: string): HTMLAudioElement {
+    const sound = this.audio.get(key);
+    if (!sound) {
+      throw new Error(`Audio not loaded before use: ${key}`);
+    }
+    return sound;
+  }
+
+  loadAudio(key: string, src: string): Promise<HTMLAudioElement> {
+    return new Promise((resolve, reject) => {
+      const sound = new Audio();
+      sound.src = src;
+      sound.oncanplaythrough = () => {
+        this.audio.set(key, sound);
+        resolve(sound);
+      };
+
+      sound.onerror = () => {
+        reject(new Error(`Failed to load ${src}`));
+      };
+      sound.load();
+    });
+  }
+
+  async loadAnimation(name: string, folder: string) {
+    const files = import.meta.glob("../assets/animation/**/*.png", {
+      eager: true,
+      import: "default",
+    });
+
+    const paths = Object.keys(files).filter((path) => path.includes(folder));
+    paths.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    if (paths.length === 0) {
+      throw new Error(`No animation found in '${folder}'`);
+    }
+    const images = await Promise.all(
+      paths.map((path) => this.loadImage(path, files[path] as string)),
+    );
+
+    this.animations.set(name, images);
+  }
+
+  getAnimation(key: string): HTMLImageElement[] {
+    const animation = this.animations.get(key);
+
+    if (!animation) {
+      throw new Error(`Animation '${key}' not loaded.`);
+    }
+
+    return animation;
+  }
+
+  async loadImages(images: Record<string, any>) {
+    for (const value of Object.values(images)) {
+      if (typeof value === "string") {
+        await this.loadImage(value, value);
+      } else {
+        await this.loadImages(value);
+      }
+    }
+  }
+
+  async loadImageFolder(name: string, folder: string): Promise<void> {
+    const files = import.meta.glob("../assets/images/**/*.png", {
+      eager: true,
+      import: "default",
+    });
+
+    const paths = Object.keys(files)
+      .filter((path) => path.includes(folder))
+      .sort((a, b) => a.localeCompare(b));
+
+    if (paths.length === 0) {
+      throw new Error(`No images found in '${folder}'`);
+    }
+
+    const images = await Promise.all(
+      paths.map((path) => this.loadImage(path, files[path] as string)),
+    );
+
+    this.imageFolders.set(name, images);
+  }
+
+  getImageFolder(name: string): HTMLImageElement[] {
+    const images = this.imageFolders.get(name);
+
+    if (!images) {
+      throw new Error(`Image folder '${name}' not loaded.`);
+    }
+
+    return images;
   }
 }
 
@@ -1551,6 +1771,44 @@ export class AssetLoader {
 ### src/engine/AudioManager.ts
 
 ```typescript
+//src/engine/AudioManager.ts
+
+import type { AssetManager } from "./AssetManager";
+
+export enum AudioChannel {
+  Music,
+  Ambience,
+  SFX,
+  Voice,
+  UI,
+}
+
+interface AudioDefinition {
+  id: string;
+  src: string;
+  loop?: boolean;
+  volume?: number;
+}
+
+export class AudioManager {
+  constructor(private assets: AssetManager) {}
+
+  play(sound: AudioDefinition): void {
+    const audio = this.assets.getAudio(sound.id);
+    audio.pause();
+    audio.currentTime = 0;
+
+    audio.loop = sound.loop ?? false;
+    audio.volume = sound.volume ?? 1;
+    void audio.play();
+  }
+
+  stop(id: string): void {
+    const audio = this.assets.getAudio(id);
+    audio.pause();
+    audio.currentTime = 0;
+  }
+}
 
 ```
 
@@ -1561,17 +1819,22 @@ export class AssetLoader {
 import { Renderer } from "./Renderer";
 import { Input } from "./Input";
 import { StateMachine } from "./StateMachine";
-import { AssetLoader } from "./AssetLoader";
+import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
+import { Sounds } from "../assets/audio";
+import { AudioManager } from "./AudioManager";
+import { Animations } from "../assets/animationFrames";
+import { Images } from "../assets/images";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
   private input: Input;
   private stateMachine: StateMachine;
-  private assetLoader: AssetLoader;
+  private assets: AssetManager;
+  private audio: AudioManager;
   private context: GameContext;
   private lastTime = 0;
 
@@ -1579,6 +1842,8 @@ export class Game {
     this.canvas = document.createElement("canvas");
     this.canvas.width = 1280;
     this.canvas.height = 720;
+    this.assets = new AssetManager();
+    this.audio = new AudioManager(this.assets);
     document.body.appendChild(this.canvas);
 
     const ctx = this.canvas.getContext("2d");
@@ -1587,20 +1852,37 @@ export class Game {
     }
 
     this.renderer = new Renderer(ctx);
-    this.input = new Input();
+    this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
-    this.assetLoader = new AssetLoader();
 
     this.context = {
       renderer: this.renderer,
       input: this.input,
       changeState: (state) => this.stateMachine.changeState(state),
+      audio: this.audio,
+      assets: this.assets,
     };
   }
 
-  async start(): Promise<void> {
-    await this.assetLoader.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+  private async loadSounds(sounds: Record<string, any>): Promise<void> {
+    for (const value of Object.values(sounds)) {
+      if ("id" in value && "src" in value) {
+        await this.assets.loadAudio(value.id, value.src);
+      } else {
+        await this.loadSounds(value);
+      }
+    }
+  }
 
+  async start(): Promise<void> {
+    await this.loadSounds(Sounds);
+    await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+    for (const [name, animation] of Object.entries(Animations)) {
+      await this.assets.loadAnimation(name, animation.folder);
+    }
+    for (const [name, image] of Object.entries(Images)) {
+      await this.assets.loadImageFolder(name, image.folder);
+    }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }
@@ -1622,7 +1904,9 @@ export class Game {
 ### src/engine/GameContext.ts
 
 ```typescript
-import type { GameState } from "../states/GameState";
+import type { AssetManager } from "./AssetManager";
+import type { AudioManager } from "./AudioManager";
+import type { GameState } from "./GameState";
 import type { Input } from "./Input";
 import type { Renderer } from "./Renderer";
 
@@ -1630,6 +1914,20 @@ export interface GameContext {
   renderer: Renderer;
   input: Input;
   changeState: (state: GameState) => void;
+  audio: AudioManager;
+  assets: AssetManager;
+}
+
+```
+
+### src/engine/GameState.ts
+
+```typescript
+export interface GameState {
+  enter(): void;
+  exit(): void;
+  update(dt: number): void;
+  render(): void;
 }
 
 ```
@@ -1640,10 +1938,44 @@ export interface GameContext {
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
+  private mouseX = 0;
+  private mouseY = 0;
+  private mousePressed = false;
+  private mouseClicked = false;
 
-  constructor() {
+  constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", (e) => this.onKeyDown(e));
     window.addEventListener("keyup", (e) => this.onKeyUp(e));
+    window.addEventListener("mousemove", (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+
+      this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
+      this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
+    });
+    window.addEventListener("mousedown", () => {
+      this.mousePressed = true;
+      this.mouseClicked = true;
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.mousePressed = false;
+    });
+  }
+
+  getMouseX() {
+    return this.mouseX;
+  }
+
+  getMouseY() {
+    return this.mouseY;
+  }
+
+  isMouseDown() {
+    return this.mousePressed;
+  }
+
+  wasMouseClicked() {
+    return this.mouseClicked;
   }
 
   private onKeyDown(e: KeyboardEvent): void {
@@ -1667,6 +1999,7 @@ export class Input {
 
   endFrame(): void {
     this.keysPressedThisFrame.clear();
+    this.mouseClicked = false;
   }
 }
 
@@ -1697,8 +2030,11 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
+    opacity = 1,
   ): void {
+    this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(image, x, y, width, height);
+    this.ctx.globalAlpha = 1;
   }
 
   drawText(
@@ -1727,6 +2063,33 @@ export class Renderer {
     this.ctx.fillText(text, x, y);
     this.ctx.restore();
   }
+
+  measureText(text: string, font: string) {
+    this.ctx.save();
+    this.ctx.font = font;
+
+    const metrics = this.ctx.measureText(text);
+
+    this.ctx.restore();
+
+    return metrics;
+  }
+
+  //horizontal line helper for menu
+  drawHorizontalLine(
+    y: number,
+    thickness = 2,
+    opacity = 0.35,
+    color = "white",
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+
+    this.ctx.fillRect(0, y, this.width, thickness);
+
+    this.ctx.restore();
+  }
 }
 
 ```
@@ -1734,7 +2097,7 @@ export class Renderer {
 ### src/engine/StateMachine.ts
 
 ```typescript
-import type { GameState } from "../states/GameState";
+import type { GameState } from "./GameState";
 
 export class StateMachine {
   private currentState: GameState | null = null;
@@ -1756,36 +2119,6 @@ export class StateMachine {
 
 ```
 
-### src/engine/Time.ts
-
-```typescript
-
-```
-
-### src/entities/camera.ts
-
-```typescript
-
-```
-
-### src/entities/door.ts
-
-```typescript
-
-```
-
-### src/entities/office.ts
-
-```typescript
-
-```
-
-### src/entities/victor.ts
-
-```typescript
-
-```
-
 ### src/main.ts
 
 ```typescript
@@ -1797,20 +2130,65 @@ game.start().catch((err) => console.error("Failed to start game:", err));
 
 ```
 
-### src/states/GameOverState.ts
+### src/state_files/menu/MenuBackdrop.ts
 
 ```typescript
+import { Images } from "../../assets/images";
+import { AssetManager } from "../../engine/AssetManager";
+import { Renderer } from "../../engine/Renderer";
 
-```
+export class MenuBackdrop {
+  private static readonly NO_ENDO = 0;
+  private static readonly HALF_ENDO = 1;
+  private static readonly FULL_ENDO = 2;
+  private glitchTimer = 0;
+  private nextGlitch = 3;
 
-### src/states/GameState.ts
+  private current = MenuBackdrop.NO_ENDO;
+  private images: HTMLImageElement[];
 
-```typescript
-export interface GameState {
-  enter(): void;
-  exit(): void;
-  update(dt: number): void;
-  render(): void;
+  constructor(assets: AssetManager) {
+    this.images = assets.getImageFolder("menuBackdrop");
+  }
+
+  update(dt: number) {
+    this.glitchTimer += dt;
+
+    // End glitch
+    if (this.current !== MenuBackdrop.NO_ENDO && this.glitchTimer >= 0.08) {
+      this.current = MenuBackdrop.NO_ENDO;
+      this.glitchTimer = 0;
+      this.nextGlitch = Math.random() * 3 + 1;
+      return;
+    }
+
+    // Wait until next glitch
+    if (
+      this.current === MenuBackdrop.NO_ENDO &&
+      this.glitchTimer >= this.nextGlitch
+    ) {
+      this.glitchTimer = 0;
+
+      const roll = Math.random();
+
+      if (roll < 0.9) {
+        this.current = MenuBackdrop.HALF_ENDO;
+      } else {
+        this.current = MenuBackdrop.FULL_ENDO;
+      }
+    }
+  }
+
+  render(renderer: Renderer) {
+    renderer.draw(
+      this.images[this.current],
+      0,
+      0,
+      renderer.width,
+      renderer.height,
+      Images.menuBackdrop.opacity,
+    );
+  }
 }
 
 ```
@@ -1820,56 +2198,120 @@ export interface GameState {
 ```typescript
 // src/states/MenuState.ts
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
+import { Animations } from "../assets/animationFrames";
+import {
+  Animation,
+  RandomBlipEffect,
+  ScanlineEffect,
+} from "../engine/Animation";
+import { Sounds } from "../assets/audio";
+import { Button } from "../ui/button";
+import { MenuBackdrop } from "../state_files/menu/MenuBackdrop";
 
 export class MenuState implements GameState {
+  private staticAnimation!: Animation;
+  private blips!: RandomBlipEffect;
+  private scanLine!: ScanlineEffect;
+  private backdrop!: MenuBackdrop;
+  private buttons = [
+    new Button(
+      `${Text.menu.ui.start}`,
+      120,
+      380,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => console.log("Start"),
+    ),
+    new Button(
+      `${Text.menu.ui.options}`,
+      120,
+      450,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => console.log("Options"),
+    ),
+    new Button(
+      `${Text.menu.ui.quit}`,
+      120,
+      520,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => window.close(),
+    ),
+  ];
+
   constructor(private context: GameContext) {}
 
   enter(): void {
-    console.log("Entered Menu");
+    this.context.audio.play(Sounds.menu.mainMusic);
+    this.backdrop = new MenuBackdrop(this.context.assets);
+    this.staticAnimation = new Animation(
+      this.context.assets.getAnimation("menuStatic"),
+      Animations.menuStatic.fps,
+      Animations.menuStatic.loop,
+    );
+    this.blips = new RandomBlipEffect(
+      this.context.assets.getAnimation("menuBlips"),
+    );
+    this.scanLine = new ScanlineEffect(this.context.renderer.height);
   }
 
-  exit(): void {}
+  exit(): void {
+    this.context.audio.stop(Sounds.menu.mainMusic.id);
+  }
 
-  update(dt: number): void {}
+  update(dt: number): void {
+    this.backdrop.update(dt);
+    this.staticAnimation.update(dt);
+    this.blips.update(dt);
+    this.scanLine.update(dt);
+  }
 
   render(): void {
     const { renderer } = this.context;
+    const blip = this.blips.getFrame();
+
     renderer.clear();
+    this.backdrop.render(renderer);
+
+    renderer.draw(
+      this.staticAnimation.getFrame(),
+      0,
+      0,
+      renderer.width,
+      renderer.height,
+      Animations.menuStatic.opacity,
+    );
+
+    if (blip) {
+      renderer.draw(
+        blip,
+        0,
+        0,
+        renderer.width,
+        renderer.height,
+        Animations.menuBlips.opacity,
+      );
+    }
+
     renderer.drawText(
-      Text.menu.title,
-      renderer.width / 2,
-      renderer.height / 2 - 40,
+      Text.menu.ui.title,
+      renderer.width / 4,
+      renderer.height / 4,
       {
         align: "center",
-        font: `36px ${Fonts.fnaf.family}`,
+        font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
-    renderer.drawText(
-      Text.menu.prompt,
-      renderer.width / 2,
-      renderer.height / 2 + 20,
-      {
-        align: "center",
-        font: "20px sans-serif",
-      },
-    );
+
+    this.scanLine.render(renderer);
+
+    for (const button of this.buttons) {
+      button.update(renderer, this.context.input);
+      button.render(renderer);
+    }
   }
 }
-
-```
-
-### src/states/NightState.ts
-
-```typescript
-
-```
-
-### src/states/PauseState.ts
-
-```typescript
 
 ```
 
@@ -1877,12 +2319,13 @@ export class MenuState implements GameState {
 
 ```typescript
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
+import { Sounds } from "../assets/audio";
 
-const FADE_DURATION = 2;
+const FADE_DURATION = 5;
 
 export class WarningState implements GameState {
   private elapsed = 0;
@@ -1899,6 +2342,7 @@ export class WarningState implements GameState {
     this.elapsed += dt;
 
     if (this.context.input.wasPressed("Space")) {
+      this.context.audio.play(Sounds.ui.click);
       this.context.changeState(new MenuState(this.context));
     }
   }
@@ -1915,7 +2359,7 @@ export class WarningState implements GameState {
       renderer.drawText(line, centerX, y, {
         align: "center",
         alpha,
-        font: `28px ${Fonts.fnaf.family}`,
+        font: `20px ${Fonts.fnaf.family}`,
       });
       y += 40;
     }
@@ -1924,57 +2368,72 @@ export class WarningState implements GameState {
 
 ```
 
-### src/systems/aiSystem.ts
+### src/ui/button.ts
 
 ```typescript
+// src/ui/Button.ts
+
+import type { Renderer } from "../engine/Renderer";
+
+export class Button {
+  constructor(
+    private text: string,
+    private x: number,
+    private y: number,
+    private font: string,
+    private callback: () => void,
+  ) {}
+
+  update(renderer: Renderer, input: Input) {
+    const metrics = renderer.measureText(this.text, this.font);
+
+    const left = this.x - metrics.width / 2;
+    const right = this.x + metrics.width / 2;
+
+    const top = this.y - metrics.actualBoundingBoxAscent;
+    const bottom = this.y + metrics.actualBoundingBoxDescent;
+
+    this.hovered =
+      input.getMouseX() >= left &&
+      input.getMouseX() <= right &&
+      input.getMouseY() >= top &&
+      input.getMouseY() <= bottom;
+
+    if (this.hovered && input.wasMouseClicked()) {
+      this.callback();
+    }
+  }
+
+  render(renderer: Renderer) {
+    renderer.drawText(this.text, this.x, this.y, {
+      align: "center",
+      font: this.font,
+      color: this.hovered ? "#FFD700" : "white",
+    });
+  }
+}
 
 ```
 
-### src/systems/cameraSystem.ts
+### src/ui/placements.ts
 
 ```typescript
+//src/ui/placements.ts
 
-```
+import { Renderer } from "../engine/Renderer";
 
-### src/systems/clockSystem.ts
-
-```typescript
-
-```
-
-### src/systems/doorSystem.ts
-
-```typescript
-
-```
-
-### src/systems/powerSystem.ts
-
-```typescript
-
-```
-
-### src/types/cameraData.ts
-
-```typescript
-
-```
-
-### src/types/characterData.ts
-
-```typescript
-
-```
-
-### src/types/nightData.ts
-
-```typescript
-
-```
-
-### src/types/roomData.ts
-
-```typescript
+export const Placements = {
+  windowSize: {
+    ninetwentyteneighty: {
+      horizontal: {
+        //far left, middle left, middle, middle right, far right
+      },
+      vertical: {
+        //far up, middle up, middle, middle down, far down
+      },
+    },
+  },
+};
 
 ```
 
@@ -1986,16 +2445,23 @@ export class WarningState implements GameState {
 export const Text = {
   warning: {
     lines: [
-      "CAUTION",
-      "This experience contains flashing lights and sudden loud noises.",
-      "Recommended for ages 13+.",
+      "WARNING",
+      " ",
+      "This game contains flashing lights and sudden loud noises.",
       "",
-      "PRESS SPACE TO CONTINUE",
+      "Press SPACE to continue",
     ],
   },
   menu: {
-    title: "FIVE NIGHTS AT ...",
-    prompt: "PRESS SPACE TO START",
+    ui: {
+      title: "KNIGHTMARE",
+      start: "START",
+      options: "OPTIONS",
+      quit: "QUIT",
+    },
+    smallSize: 20,
+    medSize: 40,
+    largeSize: 75,
   },
 } as const;
 
@@ -2022,7 +2488,7 @@ export const Text = {
     /* Linting */
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "erasableSyntaxOnly": true,
+    "erasableSyntaxOnly": false,
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"]

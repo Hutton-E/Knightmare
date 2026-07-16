@@ -1,10 +1,11 @@
 import type { GameContext } from "../engine/GameContext";
-import type { GameState } from "./GameState";
+import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { MenuState } from "./MenuState";
+import { Sounds } from "../assets/audio";
 
-const FADE_DURATION = 2;
+const FADE_DURATION = 5;
 
 export class WarningState implements GameState {
   private elapsed = 0;
@@ -21,6 +22,7 @@ export class WarningState implements GameState {
     this.elapsed += dt;
 
     if (this.context.input.wasPressed("Space")) {
+      this.context.audio.play(Sounds.ui.click);
       this.context.changeState(new MenuState(this.context));
     }
   }
@@ -37,7 +39,7 @@ export class WarningState implements GameState {
       renderer.drawText(line, centerX, y, {
         align: "center",
         alpha,
-        font: `28px ${Fonts.fnaf.family}`,
+        font: `20px ${Fonts.fnaf.family}`,
       });
       y += 40;
     }

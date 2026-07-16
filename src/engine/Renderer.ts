@@ -20,8 +20,11 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
+    opacity = 1,
   ): void {
+    this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(image, x, y, width, height);
+    this.ctx.globalAlpha = 1;
   }
 
   drawText(
@@ -48,6 +51,33 @@ export class Renderer {
     this.ctx.fillStyle = color;
     this.ctx.textAlign = align;
     this.ctx.fillText(text, x, y);
+    this.ctx.restore();
+  }
+
+  measureText(text: string, font: string) {
+    this.ctx.save();
+    this.ctx.font = font;
+
+    const metrics = this.ctx.measureText(text);
+
+    this.ctx.restore();
+
+    return metrics;
+  }
+
+  //horizontal line helper for menu
+  drawHorizontalLine(
+    y: number,
+    thickness = 2,
+    opacity = 0.35,
+    color = "white",
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+
+    this.ctx.fillRect(0, y, this.width, thickness);
+
     this.ctx.restore();
   }
 }

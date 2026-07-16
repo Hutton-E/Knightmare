@@ -1,4 +1,6 @@
-import type { GameState } from "../states/GameState";
+import type { AssetManager } from "./AssetManager";
+import type { AudioManager } from "./AudioManager";
+import type { GameState } from "./GameState";
 import type { Input } from "./Input";
 import type { Renderer } from "./Renderer";
 
@@ -6,4 +8,6 @@ export interface GameContext {
   renderer: Renderer;
   input: Input;
   changeState: (state: GameState) => void;
+  audio: AudioManager;
+  assets: AssetManager;
 }

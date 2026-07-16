@@ -2,17 +2,22 @@
 import { Renderer } from "./Renderer";
 import { Input } from "./Input";
 import { StateMachine } from "./StateMachine";
-import { AssetLoader } from "./AssetLoader";
+import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
+import { Sounds } from "../assets/audio";
+import { AudioManager } from "./AudioManager";
+import { Animations } from "../assets/animationFrames";
+import { Images } from "../assets/images";
 
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
   private input: Input;
   private stateMachine: StateMachine;
-  private assetLoader: AssetLoader;
+  private assets: AssetManager;
+  private audio: AudioManager;
   private context: GameContext;
   private lastTime = 0;
 
@@ -20,6 +25,8 @@ export class Game {
     this.canvas = document.createElement("canvas");
     this.canvas.width = 1280;
     this.canvas.height = 720;
+    this.assets = new AssetManager();
+    this.audio = new AudioManager(this.assets);
     document.body.appendChild(this.canvas);
 
     const ctx = this.canvas.getContext("2d");
@@ -28,20 +35,37 @@ export class Game {
     }
 
     this.renderer = new Renderer(ctx);
-    this.input = new Input();
+    this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
-    this.assetLoader = new AssetLoader();
 
     this.context = {
       renderer: this.renderer,
       input: this.input,
       changeState: (state) => this.stateMachine.changeState(state),
+      audio: this.audio,
+      assets: this.assets,
     };
   }
 
-  async start(): Promise<void> {
-    await this.assetLoader.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+  private async loadSounds(sounds: Record<string, any>): Promise<void> {
+    for (const value of Object.values(sounds)) {
+      if ("id" in value && "src" in value) {
+        await this.assets.loadAudio(value.id, value.src);
+      } else {
+        await this.loadSounds(value);
+      }
+    }
+  }
 
+  async start(): Promise<void> {
+    await this.loadSounds(Sounds);
+    await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
+    for (const [name, animation] of Object.entries(Animations)) {
+      await this.assets.loadAnimation(name, animation.folder);
+    }
+    for (const [name, image] of Object.entries(Images)) {
+      await this.assets.loadImageFolder(name, image.folder);
+    }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }

@@ -3,15 +3,22 @@
 export const Text = {
   warning: {
     lines: [
-      "CAUTION",
-      "This experience contains flashing lights and sudden loud noises.",
-      "Recommended for ages 13+.",
+      "WARNING",
+      " ",
+      "This game contains flashing lights and sudden loud noises.",
       "",
-      "PRESS SPACE TO CONTINUE",
+      "Press SPACE to continue",
     ],
   },
   menu: {
-    title: "FIVE NIGHTS AT ...",
-    prompt: "PRESS SPACE TO START",
+    ui: {
+      title: "KNIGHTMARE",
+      start: "START",
+      options: "OPTIONS",
+      quit: "QUIT",
+    },
+    smallSize: 20,
+    medSize: 40,
+    largeSize: 75,
   },
 } as const;
