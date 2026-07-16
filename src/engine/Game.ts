@@ -9,6 +9,7 @@ import type { GameContext } from "./GameContext";
 import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
 import { Animations } from "../assets/animationFrames";
+import { Images } from "../assets/images";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -61,6 +62,9 @@ export class Game {
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
     for (const [name, animation] of Object.entries(Animations)) {
       await this.assets.loadAnimation(name, animation.folder);
+    }
+    for (const [name, image] of Object.entries(Images)) {
+      await this.assets.loadImageFolder(name, image.folder);
     }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));

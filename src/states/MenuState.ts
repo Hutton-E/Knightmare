@@ -11,11 +11,13 @@ import {
 } from "../engine/Animation";
 import { Sounds } from "../assets/audio";
 import { Button } from "../ui/button";
+import { MenuBackdrop } from "../state_files/menu/MenuBackdrop";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
   private blips!: RandomBlipEffect;
   private scanLine!: ScanlineEffect;
+  private backdrop!: MenuBackdrop;
   private buttons = [
     new Button(
       `${Text.menu.ui.start}`,
@@ -44,6 +46,7 @@ export class MenuState implements GameState {
 
   enter(): void {
     this.context.audio.play(Sounds.menu.mainMusic);
+    this.backdrop = new MenuBackdrop(this.context.assets);
     this.staticAnimation = new Animation(
       this.context.assets.getAnimation("menuStatic"),
       Animations.menuStatic.fps,
@@ -60,6 +63,7 @@ export class MenuState implements GameState {
   }
 
   update(dt: number): void {
+    this.backdrop.update(dt);
     this.staticAnimation.update(dt);
     this.blips.update(dt);
     this.scanLine.update(dt);
@@ -70,6 +74,7 @@ export class MenuState implements GameState {
     const blip = this.blips.getFrame();
 
     renderer.clear();
+    this.backdrop.render(renderer);
 
     renderer.draw(
       this.staticAnimation.getFrame(),

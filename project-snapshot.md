@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-16T18:17:04.182Z
+Generated: 2026-07-16T20:45:53.675Z
 
 ## File Tree
 
@@ -97,6 +97,10 @@ Generated: 2026-07-16T18:17:04.182Z
 - src/assets/animationFrames.ts
 - src/assets/audio.ts
 - src/assets/fonts.ts
+- src/assets/images.ts
+- src/assets/images/menu/full_endo.png
+- src/assets/images/menu/half_endo.png
+- src/assets/images/menu/no_endo.png
 - src/counter.ts
 - src/engine/Animation.ts
 - src/engine/AssetManager.ts
@@ -108,6 +112,7 @@ Generated: 2026-07-16T18:17:04.182Z
 - src/engine/Renderer.ts
 - src/engine/StateMachine.ts
 - src/main.ts
+- src/state_files/menu/MenuBackdrop.ts
 - src/states/MenuState.ts
 - src/states/WarningState.ts
 - src/ui/button.ts
@@ -200,6 +205,9 @@ Generated: 2026-07-16T18:17:04.182Z
 - src/assets/animation/static/menu/440.png
 - src/assets/animation/static/menu/441.png
 - src/assets/animation/static/menu/442.png
+- src/assets/images/menu/full_endo.png
+- src/assets/images/menu/half_endo.png
+- src/assets/images/menu/no_endo.png
 
 ## Other files (unrecognized extension, not included)
 
@@ -1438,7 +1446,7 @@ export const Animations = {
     folder: "animation/static/dividedStatic",
     fps: 30,
     loop: true,
-    opacity: 0.5,
+    opacity: 0.25,
   },
 };
 
@@ -1482,6 +1490,20 @@ export const Fonts = {
 
 ```
 
+### src/assets/images.ts
+
+```typescript
+// src/assets/images.ts
+
+export const Images = {
+  menuBackdrop: {
+    folder: "images/menu",
+    opacity: 0.35,
+  },
+} as const;
+
+```
+
 ### src/counter.ts
 
 ```typescript
@@ -1501,6 +1523,8 @@ export function setupCounter(element: HTMLButtonElement) {
 
 ```typescript
 // src/engine/animation.ts
+
+import type { Renderer } from "./Renderer";
 
 export class Animation {
   private currentFrame = 0;
@@ -1545,7 +1569,68 @@ export class Animation {
 }
 
 export class RandomBlipEffect {
-  
+  private currentFrame: HTMLImageElement | null = null;
+
+  private timer = 0;
+  private nextFlash = 0;
+  private flashTimer = 0;
+
+  constructor(private frames: HTMLImageElement[]) {
+    this.scheduleNextFlash();
+  }
+
+  private scheduleNextFlash(): void {
+    this.nextFlash = Math.random() * 1 + 0.2;
+  }
+
+  update(dt: number): void {
+    this.timer += dt;
+
+    if (this.flashTimer > 0) {
+      this.flashTimer -= dt;
+
+      if (this.flashTimer <= 0) {
+        this.currentFrame = null;
+      }
+    }
+
+    if (this.timer >= this.nextFlash) {
+      const index = Math.floor(Math.random() * this.frames.length);
+
+      this.currentFrame = this.frames[index];
+
+      this.flashTimer = 0.08;
+
+      this.timer = 0;
+      this.scheduleNextFlash();
+    }
+  }
+
+  getFrame(): HTMLImageElement | null {
+    return this.currentFrame;
+  }
+}
+
+export class ScanlineEffect {
+  private y = 0;
+  constructor(
+    private screenHeight: number,
+    private speed = 50,
+    private thickness = 50,
+    private opacity = 0.15,
+  ) {}
+
+  update(dt: number): void {
+    this.y += this.speed * dt;
+
+    if (this.y > this.screenHeight) {
+      this.y = -this.thickness;
+    }
+  }
+
+  render(renderer: Renderer): void {
+    renderer.drawHorizontalLine(this.y, this.thickness, this.opacity);
+  }
 }
 
 ```
@@ -1559,6 +1644,7 @@ export class AssetManager {
   private audio = new Map<string, HTMLAudioElement>();
   private animations = new Map<string, HTMLImageElement[]>();
   private imageSets = new Map<string, HTMLImageElement[]>();
+  private imageFolders = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -1638,33 +1724,45 @@ export class AssetManager {
     return animation;
   }
 
-  async loadImageSet(name: string, paths: string[]) {
-    const files = import.meta.glob("../assets/animation/**/*.png", {
+  async loadImages(images: Record<string, any>) {
+    for (const value of Object.values(images)) {
+      if (typeof value === "string") {
+        await this.loadImage(value, value);
+      } else {
+        await this.loadImages(value);
+      }
+    }
+  }
+
+  async loadImageFolder(name: string, folder: string): Promise<void> {
+    const files = import.meta.glob("../assets/images/**/*.png", {
       eager: true,
       import: "default",
     });
-    const images = await Promise.all(
-      paths.map((path) => {
-        const fullPath = `../assets/animation/${path}`;
 
-        if (!(fullPath in files)) {
-          throw new Error(`Missing image ${fullPath}`);
-        }
+    const paths = Object.keys(files)
+      .filter((path) => path.includes(folder))
+      .sort((a, b) => a.localeCompare(b));
 
-        return this.loadImage(fullPath, files[fullPath] as string);
-      }),
-    );
-    this.imageSets.set(name, images);
-  }
-
-  getImageSet(name: string): HTMLImageElement[] {
-    const set = this.imageSets.get(name);
-
-    if (!set) {
-      throw new Error(`Image set '${name}' not loaded.`);
+    if (paths.length === 0) {
+      throw new Error(`No images found in '${folder}'`);
     }
 
-    return set;
+    const images = await Promise.all(
+      paths.map((path) => this.loadImage(path, files[path] as string)),
+    );
+
+    this.imageFolders.set(name, images);
+  }
+
+  getImageFolder(name: string): HTMLImageElement[] {
+    const images = this.imageFolders.get(name);
+
+    if (!images) {
+      throw new Error(`Image folder '${name}' not loaded.`);
+    }
+
+    return images;
   }
 }
 
@@ -1728,6 +1826,7 @@ import type { GameContext } from "./GameContext";
 import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
 import { Animations } from "../assets/animationFrames";
+import { Images } from "../assets/images";
 
 export class Game {
   private canvas: HTMLCanvasElement;
@@ -1780,6 +1879,9 @@ export class Game {
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
     for (const [name, animation] of Object.entries(Animations)) {
       await this.assets.loadAnimation(name, animation.folder);
+    }
+    for (const [name, image] of Object.entries(Images)) {
+      await this.assets.loadImageFolder(name, image.folder);
     }
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
@@ -1972,6 +2074,22 @@ export class Renderer {
 
     return metrics;
   }
+
+  //horizontal line helper for menu
+  drawHorizontalLine(
+    y: number,
+    thickness = 2,
+    opacity = 0.35,
+    color = "white",
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+
+    this.ctx.fillRect(0, y, this.width, thickness);
+
+    this.ctx.restore();
+  }
 }
 
 ```
@@ -2012,6 +2130,69 @@ game.start().catch((err) => console.error("Failed to start game:", err));
 
 ```
 
+### src/state_files/menu/MenuBackdrop.ts
+
+```typescript
+import { Images } from "../../assets/images";
+import { AssetManager } from "../../engine/AssetManager";
+import { Renderer } from "../../engine/Renderer";
+
+export class MenuBackdrop {
+  private static readonly NO_ENDO = 0;
+  private static readonly HALF_ENDO = 1;
+  private static readonly FULL_ENDO = 2;
+  private glitchTimer = 0;
+  private nextGlitch = 3;
+
+  private current = MenuBackdrop.NO_ENDO;
+  private images: HTMLImageElement[];
+
+  constructor(assets: AssetManager) {
+    this.images = assets.getImageFolder("menuBackdrop");
+  }
+
+  update(dt: number) {
+    this.glitchTimer += dt;
+
+    // End glitch
+    if (this.current !== MenuBackdrop.NO_ENDO && this.glitchTimer >= 0.08) {
+      this.current = MenuBackdrop.NO_ENDO;
+      this.glitchTimer = 0;
+      this.nextGlitch = Math.random() * 3 + 1;
+      return;
+    }
+
+    // Wait until next glitch
+    if (
+      this.current === MenuBackdrop.NO_ENDO &&
+      this.glitchTimer >= this.nextGlitch
+    ) {
+      this.glitchTimer = 0;
+
+      const roll = Math.random();
+
+      if (roll < 0.9) {
+        this.current = MenuBackdrop.HALF_ENDO;
+      } else {
+        this.current = MenuBackdrop.FULL_ENDO;
+      }
+    }
+  }
+
+  render(renderer: Renderer) {
+    renderer.draw(
+      this.images[this.current],
+      0,
+      0,
+      renderer.width,
+      renderer.height,
+      Images.menuBackdrop.opacity,
+    );
+  }
+}
+
+```
+
 ### src/states/MenuState.ts
 
 ```typescript
@@ -2021,12 +2202,20 @@ import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { Animations } from "../assets/animationFrames";
-import { Animation } from "../engine/Animation";
+import {
+  Animation,
+  RandomBlipEffect,
+  ScanlineEffect,
+} from "../engine/Animation";
 import { Sounds } from "../assets/audio";
 import { Button } from "../ui/button";
+import { MenuBackdrop } from "../state_files/menu/MenuBackdrop";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
+  private blips!: RandomBlipEffect;
+  private scanLine!: ScanlineEffect;
+  private backdrop!: MenuBackdrop;
   private buttons = [
     new Button(
       `${Text.menu.ui.start}`,
@@ -2055,11 +2244,16 @@ export class MenuState implements GameState {
 
   enter(): void {
     this.context.audio.play(Sounds.menu.mainMusic);
+    this.backdrop = new MenuBackdrop(this.context.assets);
     this.staticAnimation = new Animation(
       this.context.assets.getAnimation("menuStatic"),
       Animations.menuStatic.fps,
       Animations.menuStatic.loop,
     );
+    this.blips = new RandomBlipEffect(
+      this.context.assets.getAnimation("menuBlips"),
+    );
+    this.scanLine = new ScanlineEffect(this.context.renderer.height);
   }
 
   exit(): void {
@@ -2067,13 +2261,18 @@ export class MenuState implements GameState {
   }
 
   update(dt: number): void {
+    this.backdrop.update(dt);
     this.staticAnimation.update(dt);
+    this.blips.update(dt);
+    this.scanLine.update(dt);
   }
 
   render(): void {
-    const { renderer, input } = this.context;
+    const { renderer } = this.context;
+    const blip = this.blips.getFrame();
 
     renderer.clear();
+    this.backdrop.render(renderer);
 
     renderer.draw(
       this.staticAnimation.getFrame(),
@@ -2084,6 +2283,17 @@ export class MenuState implements GameState {
       Animations.menuStatic.opacity,
     );
 
+    if (blip) {
+      renderer.draw(
+        blip,
+        0,
+        0,
+        renderer.width,
+        renderer.height,
+        Animations.menuBlips.opacity,
+      );
+    }
+
     renderer.drawText(
       Text.menu.ui.title,
       renderer.width / 4,
@@ -2093,6 +2303,8 @@ export class MenuState implements GameState {
         font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
+
+    this.scanLine.render(renderer);
 
     for (const button of this.buttons) {
       button.update(renderer, this.context.input);

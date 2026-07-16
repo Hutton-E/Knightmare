@@ -4,6 +4,7 @@ export class AssetManager {
   private audio = new Map<string, HTMLAudioElement>();
   private animations = new Map<string, HTMLImageElement[]>();
   private imageSets = new Map<string, HTMLImageElement[]>();
+  private imageFolders = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -81,5 +82,46 @@ export class AssetManager {
     }
 
     return animation;
+  }
+
+  async loadImages(images: Record<string, any>) {
+    for (const value of Object.values(images)) {
+      if (typeof value === "string") {
+        await this.loadImage(value, value);
+      } else {
+        await this.loadImages(value);
+      }
+    }
+  }
+
+  async loadImageFolder(name: string, folder: string): Promise<void> {
+    const files = import.meta.glob("../assets/images/**/*.png", {
+      eager: true,
+      import: "default",
+    });
+
+    const paths = Object.keys(files)
+      .filter((path) => path.includes(folder))
+      .sort((a, b) => a.localeCompare(b));
+
+    if (paths.length === 0) {
+      throw new Error(`No images found in '${folder}'`);
+    }
+
+    const images = await Promise.all(
+      paths.map((path) => this.loadImage(path, files[path] as string)),
+    );
+
+    this.imageFolders.set(name, images);
+  }
+
+  getImageFolder(name: string): HTMLImageElement[] {
+    const images = this.imageFolders.get(name);
+
+    if (!images) {
+      throw new Error(`Image folder '${name}' not loaded.`);
+    }
+
+    return images;
   }
 }
