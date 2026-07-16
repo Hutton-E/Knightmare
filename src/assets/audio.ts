@@ -15,5 +15,11 @@ export const Sounds = {
       loop: true,
       volume: 0.5,
     },
+    staticWave: {
+      id: "tv_static",
+      src: "/audio/static2.wav",
+      loop: true,
+      volume: 0.5,
+    },
   },
 } as const;

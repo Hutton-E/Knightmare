@@ -1,8 +1,9 @@
-// src/ui/Button.ts
-
 import type { Renderer } from "../engine/Renderer";
+import type { Input } from "../engine/Input";
 
 export class Button {
+  private hovered = false;
+
   constructor(
     private text: string,
     private x: number,

@@ -45,7 +45,7 @@ export class MenuBackdrop {
       this.glitchTimer >= this.nextGlitch
     ) {
       this.glitchTimer = 0;
-      this.glitchHold = Math.random() * 0.12 * 0.04;
+      this.glitchHold = Math.random();
       const roll = Math.random();
 
       if (roll < 0.9) {
