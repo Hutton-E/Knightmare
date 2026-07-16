@@ -1,6 +1,6 @@
 # Project Snapshot
 
-Generated: 2026-07-15T21:00:05.329Z
+Generated: 2026-07-16T18:17:04.182Z
 
 ## File Tree
 
@@ -1433,6 +1433,13 @@ export const Animations = {
     loop: true,
     opacity: 0.2,
   },
+
+  menuBlips: {
+    folder: "animation/static/dividedStatic",
+    fps: 30,
+    loop: true,
+    opacity: 0.5,
+  },
 };
 
 ```
@@ -1537,6 +1544,10 @@ export class Animation {
   }
 }
 
+export class RandomBlipEffect {
+  
+}
+
 ```
 
 ### src/engine/AssetManager.ts
@@ -1547,6 +1558,7 @@ export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
   private audio = new Map<string, HTMLAudioElement>();
   private animations = new Map<string, HTMLImageElement[]>();
+  private imageSets = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -1624,6 +1636,35 @@ export class AssetManager {
     }
 
     return animation;
+  }
+
+  async loadImageSet(name: string, paths: string[]) {
+    const files = import.meta.glob("../assets/animation/**/*.png", {
+      eager: true,
+      import: "default",
+    });
+    const images = await Promise.all(
+      paths.map((path) => {
+        const fullPath = `../assets/animation/${path}`;
+
+        if (!(fullPath in files)) {
+          throw new Error(`Missing image ${fullPath}`);
+        }
+
+        return this.loadImage(fullPath, files[fullPath] as string);
+      }),
+    );
+    this.imageSets.set(name, images);
+  }
+
+  getImageSet(name: string): HTMLImageElement[] {
+    const set = this.imageSets.get(name);
+
+    if (!set) {
+      throw new Error(`Image set '${name}' not loaded.`);
+    }
+
+    return set;
   }
 }
 
@@ -1806,8 +1847,8 @@ export class Input {
     window.addEventListener("mousemove", (e) => {
       const rect = this.canvas.getBoundingClientRect();
 
-      this.mouseX = ((e.clientX - rect.left) * canvas.width) / rect.width;
-      this.mouseY = ((e.clientY - rect.top) * canvas.height) / rect.height;
+      this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
+      this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
     });
     window.addEventListener("mousedown", () => {
       this.mousePressed = true;
@@ -1989,22 +2030,22 @@ export class MenuState implements GameState {
   private buttons = [
     new Button(
       `${Text.menu.ui.start}`,
-      640,
-      500,
+      120,
+      380,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
       () => console.log("Start"),
     ),
     new Button(
       `${Text.menu.ui.options}`,
-      640,
+      120,
       450,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
       () => console.log("Options"),
     ),
     new Button(
       `${Text.menu.ui.quit}`,
-      640,
-      400,
+      120,
+      520,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
       () => window.close(),
     ),
@@ -2132,16 +2173,19 @@ export class Button {
   ) {}
 
   update(renderer: Renderer, input: Input) {
-    const size = renderer.measureText(this.text, this.font);
+    const metrics = renderer.measureText(this.text, this.font);
 
-    const width = size.width;
-    const height = 40;
+    const left = this.x - metrics.width / 2;
+    const right = this.x + metrics.width / 2;
+
+    const top = this.y - metrics.actualBoundingBoxAscent;
+    const bottom = this.y + metrics.actualBoundingBoxDescent;
 
     this.hovered =
-      input.getMouseX() >= this.x - width / 2 &&
-      input.getMouseX() <= this.x + width / 2 &&
-      input.getMouseY() >= this.y - height &&
-      input.getMouseY() <= this.y;
+      input.getMouseX() >= left &&
+      input.getMouseX() <= right &&
+      input.getMouseY() >= top &&
+      input.getMouseY() <= bottom;
 
     if (this.hovered && input.wasMouseClicked()) {
       this.callback();
@@ -2205,7 +2249,7 @@ export const Text = {
     },
     smallSize: 20,
     medSize: 40,
-    largeSize: 60,
+    largeSize: 75,
   },
 } as const;
 

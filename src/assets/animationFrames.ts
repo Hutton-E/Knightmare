@@ -7,4 +7,11 @@ export const Animations = {
     loop: true,
     opacity: 0.2,
   },
+
+  menuBlips: {
+    folder: "animation/static/dividedStatic",
+    fps: 30,
+    loop: true,
+    opacity: 0.25,
+  },
 };

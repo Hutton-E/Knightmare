@@ -1,5 +1,7 @@
 // src/engine/animation.ts
 
+import type { Renderer } from "./Renderer";
+
 export class Animation {
   private currentFrame = 0;
   private timer = 0;
@@ -39,5 +41,70 @@ export class Animation {
 
   isFinished(): boolean {
     return this.finished;
+  }
+}
+
+export class RandomBlipEffect {
+  private currentFrame: HTMLImageElement | null = null;
+
+  private timer = 0;
+  private nextFlash = 0;
+  private flashTimer = 0;
+
+  constructor(private frames: HTMLImageElement[]) {
+    this.scheduleNextFlash();
+  }
+
+  private scheduleNextFlash(): void {
+    this.nextFlash = Math.random() * 1 + 0.2;
+  }
+
+  update(dt: number): void {
+    this.timer += dt;
+
+    if (this.flashTimer > 0) {
+      this.flashTimer -= dt;
+
+      if (this.flashTimer <= 0) {
+        this.currentFrame = null;
+      }
+    }
+
+    if (this.timer >= this.nextFlash) {
+      const index = Math.floor(Math.random() * this.frames.length);
+
+      this.currentFrame = this.frames[index];
+
+      this.flashTimer = 0.08;
+
+      this.timer = 0;
+      this.scheduleNextFlash();
+    }
+  }
+
+  getFrame(): HTMLImageElement | null {
+    return this.currentFrame;
+  }
+}
+
+export class ScanlineEffect {
+  private y = 0;
+  constructor(
+    private screenHeight: number,
+    private speed = 50,
+    private thickness = 50,
+    private opacity = 0.15,
+  ) {}
+
+  update(dt: number): void {
+    this.y += this.speed * dt;
+
+    if (this.y > this.screenHeight) {
+      this.y = -this.thickness;
+    }
+  }
+
+  render(renderer: Renderer): void {
+    renderer.drawHorizontalLine(this.y, this.thickness, this.opacity);
   }
 }

@@ -64,4 +64,20 @@ export class Renderer {
 
     return metrics;
   }
+
+  //horizontal line helper for menu
+  drawHorizontalLine(
+    y: number,
+    thickness = 2,
+    opacity = 0.35,
+    color = "white",
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+
+    this.ctx.fillRect(0, y, this.width, thickness);
+
+    this.ctx.restore();
+  }
 }

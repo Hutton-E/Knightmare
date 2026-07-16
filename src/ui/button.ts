@@ -12,16 +12,19 @@ export class Button {
   ) {}
 
   update(renderer: Renderer, input: Input) {
-    const size = renderer.measureText(this.text, this.font);
+    const metrics = renderer.measureText(this.text, this.font);
 
-    const width = size.width;
-    const height = 40;
+    const left = this.x - metrics.width / 2;
+    const right = this.x + metrics.width / 2;
+
+    const top = this.y - metrics.actualBoundingBoxAscent;
+    const bottom = this.y + metrics.actualBoundingBoxDescent;
 
     this.hovered =
-      input.getMouseX() >= this.x - width / 2 &&
-      input.getMouseX() <= this.x + width / 2 &&
-      input.getMouseY() >= this.y - height &&
-      input.getMouseY() <= this.y;
+      input.getMouseX() >= left &&
+      input.getMouseX() <= right &&
+      input.getMouseY() >= top &&
+      input.getMouseY() <= bottom;
 
     if (this.hovered && input.wasMouseClicked()) {
       this.callback();

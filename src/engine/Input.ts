@@ -12,8 +12,8 @@ export class Input {
     window.addEventListener("mousemove", (e) => {
       const rect = this.canvas.getBoundingClientRect();
 
-      this.mouseX = ((e.clientX - rect.left) * canvas.width) / rect.width;
-      this.mouseY = ((e.clientY - rect.top) * canvas.height) / rect.height;
+      this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
+      this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
     });
     window.addEventListener("mousedown", () => {
       this.mousePressed = true;

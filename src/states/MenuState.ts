@@ -4,12 +4,18 @@ import type { GameState } from "../engine/GameState";
 import { Text } from "../ui/text";
 import { Fonts } from "../assets/fonts";
 import { Animations } from "../assets/animationFrames";
-import { Animation } from "../engine/Animation";
+import {
+  Animation,
+  RandomBlipEffect,
+  ScanlineEffect,
+} from "../engine/Animation";
 import { Sounds } from "../assets/audio";
 import { Button } from "../ui/button";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
+  private blips!: RandomBlipEffect;
+  private scanLine!: ScanlineEffect;
   private buttons = [
     new Button(
       `${Text.menu.ui.start}`,
@@ -43,6 +49,10 @@ export class MenuState implements GameState {
       Animations.menuStatic.fps,
       Animations.menuStatic.loop,
     );
+    this.blips = new RandomBlipEffect(
+      this.context.assets.getAnimation("menuBlips"),
+    );
+    this.scanLine = new ScanlineEffect(this.context.renderer.height);
   }
 
   exit(): void {
@@ -51,10 +61,13 @@ export class MenuState implements GameState {
 
   update(dt: number): void {
     this.staticAnimation.update(dt);
+    this.blips.update(dt);
+    this.scanLine.update(dt);
   }
 
   render(): void {
-    const { renderer, input } = this.context;
+    const { renderer } = this.context;
+    const blip = this.blips.getFrame();
 
     renderer.clear();
 
@@ -67,6 +80,17 @@ export class MenuState implements GameState {
       Animations.menuStatic.opacity,
     );
 
+    if (blip) {
+      renderer.draw(
+        blip,
+        0,
+        0,
+        renderer.width,
+        renderer.height,
+        Animations.menuBlips.opacity,
+      );
+    }
+
     renderer.drawText(
       Text.menu.ui.title,
       renderer.width / 4,
@@ -76,6 +100,8 @@ export class MenuState implements GameState {
         font: `${Text.menu.largeSize}px ${Fonts.fnaf.family}`,
       },
     );
+
+    this.scanLine.render(renderer);
 
     for (const button of this.buttons) {
       button.update(renderer, this.context.input);
