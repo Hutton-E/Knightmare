@@ -1,28 +1,45 @@
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
-  private mouseX = 0;
-  private mouseY = 0;
+  private mouseX = -1;
+  private mouseY = -1;
   private mousePressed = false;
   private mouseClicked = false;
+  private activePointer: number | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
     window.addEventListener("keydown", (e) => this.onKeyDown(e));
     window.addEventListener("keyup", (e) => this.onKeyUp(e));
-    window.addEventListener("mousemove", (e) => {
-      const rect = this.canvas.getBoundingClientRect();
-
-      this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
-      this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
+    window.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "mouse" || e.pointerId === this.activePointer) {
+        this.updatePointerPosition(e);
+      }
     });
-    window.addEventListener("mousedown", () => {
+    this.canvas.addEventListener("pointerdown", (e) => {
+      if (this.activePointer !== null || e.button !== 0) return;
+      this.activePointer = e.pointerId;
+      this.updatePointerPosition(e);
       this.mousePressed = true;
       this.mouseClicked = true;
     });
 
-    window.addEventListener("mouseup", () => {
-      this.mousePressed = false;
+    const releasePointer = (e: PointerEvent) => {
+      if (e.pointerId === this.activePointer) {
+        this.activePointer = null;
+        this.mousePressed = false;
+      }
+    };
+    window.addEventListener("pointerup", releasePointer);
+    window.addEventListener("pointercancel", (e) => {
+      releasePointer(e);
+      this.mouseClicked = false;
     });
+  }
+
+  private updatePointerPosition(e: PointerEvent): void {
+    const rect = this.canvas.getBoundingClientRect();
+    this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
+    this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
   }
 
   getMouseX() {

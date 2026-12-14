@@ -13,12 +13,16 @@ import { Sounds } from "../assets/audio";
 import { Button } from "../ui/button";
 import { MenuBackdrop } from "../state_files/menu/MenuBackdrop";
 import { PlaceholderState } from "./PlaceholderState";
+import { OptionsState } from "./OptionsState";
+
+const QUIT_MESSAGE_DURATION = 5;
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
   private blips!: RandomBlipEffect;
   private scanLine!: ScanlineEffect;
   private backdrop!: MenuBackdrop;
+  private quitMessageTimeRemaining = 0;
   private buttons = [
     new Button(
       `${Text.menu.ui.start}`,
@@ -35,10 +39,17 @@ export class MenuState implements GameState {
       120,
       450,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
-      () =>
-        this.context.changeState(
-          new PlaceholderState(this.context, Text.menu.ui.options),
-        ),
+      () => this.context.changeState(new OptionsState(this.context)),
+    ),
+    new Button(
+      Text.menu.ui.quit,
+      120,
+      520,
+      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
+      () => {
+        window.close();
+        this.quitMessageTimeRemaining = QUIT_MESSAGE_DURATION;
+      },
     ),
   ];
 
@@ -65,10 +76,14 @@ export class MenuState implements GameState {
   }
 
   update(dt: number): void {
+    this.quitMessageTimeRemaining = Math.max(0, this.quitMessageTimeRemaining - dt);
     this.backdrop.update(dt);
     this.staticAnimation.update(dt);
     this.blips.update(dt);
     this.scanLine.update(dt);
+    for (const button of this.buttons) {
+      button.update(this.context.renderer, this.context.input, this.context.audio);
+    }
   }
 
   render(): void {
@@ -111,8 +126,20 @@ export class MenuState implements GameState {
     this.scanLine.render(renderer);
 
     for (const button of this.buttons) {
-      button.update(renderer, this.context.input);
       button.render(renderer);
+    }
+
+    if (this.quitMessageTimeRemaining > 0) {
+      renderer.drawText(
+        Text.menu.ui.quitBlocked,
+        renderer.width / 2,
+        renderer.height - 30,
+        {
+          align: "center",
+          font: `${Text.menu.smallSize}px ${Fonts.fnaf.family}`,
+          alpha: this.quitMessageTimeRemaining / QUIT_MESSAGE_DURATION,
+        },
+      );
     }
   }
 }

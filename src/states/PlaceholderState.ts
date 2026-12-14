@@ -31,7 +31,11 @@ export class PlaceholderState implements GameState {
       return;
     }
 
-    this.backButton.update(this.context.renderer, this.context.input);
+    this.backButton.update(
+      this.context.renderer,
+      this.context.input,
+      this.context.audio,
+    );
   }
 
   render(): void {
