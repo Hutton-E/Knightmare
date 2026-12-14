@@ -31,7 +31,6 @@ export const Text = {
   },
   levelSelect: {
     night: "NIGHT",
-    locked: "LOCKED",
   },
   options: {
     sound: "SOUND",
