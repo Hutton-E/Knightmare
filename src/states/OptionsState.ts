@@ -6,6 +6,7 @@ import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import type { Renderer } from "../engine/Renderer";
 import { Button } from "../ui/button";
+import { createBackButton } from "../ui/backButton";
 import { Text } from "../ui/text";
 import { MenuState } from "./MenuState";
 
@@ -73,14 +74,11 @@ export class OptionsState implements GameState {
   }
 
   enter(): void {
-    this.context.audio.play(Sounds.menu.mainMusic);
-    this.context.audio.play(Sounds.menu.staticWave);
+    this.context.audio.play(Sounds.menu.mainMusic, { restart: false });
+    this.context.audio.play(Sounds.menu.staticWave, { restart: false });
   }
 
-  exit(): void {
-    this.context.audio.stop(Sounds.menu.mainMusic.id);
-    this.context.audio.stop(Sounds.menu.staticWave.id);
-  }
+  exit(): void {}
 
   update(): void {
     if (this.context.input.wasPressed("Escape")) {
@@ -217,7 +215,6 @@ export class OptionsState implements GameState {
     const titleY = top + title.ascent;
     const tabTop = top + title.ascent + title.descent + 20 * scale;
     const rowsTop = tabTop + tabHeight + 20 * scale;
-    const backTop = rowsTop + CHANNELS.length * rowHeight + 20 * scale;
     const tabWidths = tabs.map((tab) => Math.max(tab.width + 24 * scale, 60 * scale));
     let tabX = (renderer.width - tabWidths.reduce((sum, width) => sum + width, 0)) / 2;
     this.tabs = TABS.map((tab, index) => {
@@ -260,14 +257,7 @@ export class OptionsState implements GameState {
         centerY: rowsTop + (index + 0.5) * rowHeight,
       }),
     ]);
-    this.backButton = new Button(
-      Text.menu.ui.back,
-      renderer.width / 2,
-      centeredBaseline(backTop, backHeight, body),
-      bodyFont,
-      () => this.back(),
-      { width: 120 * scale, height: backHeight, centerY: backTop + backHeight / 2 },
-    );
+    this.backButton = createBackButton(() => this.back());
     this.layout = {
       width: renderer.width,
       height: renderer.height,

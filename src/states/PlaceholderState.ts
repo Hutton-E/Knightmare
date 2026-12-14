@@ -1,7 +1,8 @@
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
-import { Button } from "../ui/button";
+import type { Button } from "../ui/button";
+import { createBackButton } from "../ui/backButton";
 import { Text } from "../ui/text";
 import { MenuState } from "./MenuState";
 
@@ -11,14 +12,10 @@ export class PlaceholderState implements GameState {
   constructor(
     private context: GameContext,
     private title: string,
+    private back: () => void = () =>
+      this.context.changeState(new MenuState(this.context)),
   ) {
-    this.backButton = new Button(
-      Text.menu.ui.back,
-      this.context.renderer.width / 2,
-      460,
-      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
-      () => this.context.changeState(new MenuState(this.context)),
-    );
+    this.backButton = createBackButton(() => this.back());
   }
 
   enter(): void {}
@@ -27,7 +24,7 @@ export class PlaceholderState implements GameState {
 
   update(): void {
     if (this.context.input.wasPressed("Escape")) {
-      this.context.changeState(new MenuState(this.context));
+      this.back();
       return;
     }
 

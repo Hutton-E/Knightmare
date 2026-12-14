@@ -27,6 +27,30 @@ export class Renderer {
     this.ctx.globalAlpha = 1;
   }
 
+  drawImageRegion(
+    image: HTMLImageElement,
+    sourceX: number,
+    sourceY: number,
+    sourceWidth: number,
+    sourceHeight: number,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void {
+    this.ctx.drawImage(
+      image,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      x,
+      y,
+      width,
+      height,
+    );
+  }
+
   drawText(
     text: string,
     x: number,
@@ -65,18 +89,50 @@ export class Renderer {
     return metrics;
   }
 
+  drawRectangle(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color = "white",
+    thickness = 2,
+  ): void {
+    this.ctx.save();
+    this.ctx.strokeStyle = color;
+    this.ctx.lineWidth = thickness;
+    this.ctx.strokeRect(x, y, width, height);
+    this.ctx.restore();
+  }
+
+  fillRectangle(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: string,
+    opacity = 1,
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+    this.ctx.fillRect(x, y, width, height);
+    this.ctx.restore();
+  }
+
   //horizontal line helper for menu
   drawHorizontalLine(
     y: number,
     thickness = 2,
     opacity = 0.35,
     color = "white",
+    x = 0,
+    width = this.width,
   ): void {
     this.ctx.save();
     this.ctx.globalAlpha = opacity;
     this.ctx.fillStyle = color;
 
-    this.ctx.fillRect(0, y, this.width, thickness);
+    this.ctx.fillRect(x, y, width, thickness);
 
     this.ctx.restore();
   }

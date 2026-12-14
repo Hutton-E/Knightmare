@@ -24,6 +24,15 @@ export const Text = {
     medSize: 40,
     largeSize: 75,
   },
+  saveSelect: {
+    title: "SELECT SAVE",
+    slot: "SLOT",
+    notice: "SAVE FILES COMING SOON",
+  },
+  levelSelect: {
+    night: "NIGHT",
+    locked: "LOCKED",
+  },
   options: {
     sound: "SOUND",
     video: "VIDEO",

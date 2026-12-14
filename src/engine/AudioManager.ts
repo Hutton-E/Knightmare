@@ -80,14 +80,21 @@ export class AudioManager {
     }
   }
 
-  play(sound: AudioDefinition): void {
+  play(
+    sound: AudioDefinition,
+    { restart = true }: { restart?: boolean } = {},
+  ): void {
     const audio = this.assets.getAudio(sound.id);
-    audio.pause();
-    audio.currentTime = 0;
-
     audio.loop = sound.loop ?? false;
     this.sounds.set(sound.id, sound);
     this.updateVolume(sound);
+
+    if (!restart && !audio.paused) {
+      return;
+    }
+
+    audio.pause();
+    audio.currentTime = 0;
     void audio.play();
   }
 

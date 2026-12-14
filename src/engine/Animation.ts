@@ -88,13 +88,16 @@ export class RandomBlipEffect {
 }
 
 export class ScanlineEffect {
-  private y = 0;
+  private y: number;
   constructor(
     private screenHeight: number,
     private speed = 50,
     private thickness = 50,
     private opacity = 0.15,
-  ) {}
+    initialY = 0,
+  ) {
+    this.y = initialY;
+  }
 
   update(dt: number): void {
     this.y += this.speed * dt;
@@ -104,7 +107,18 @@ export class ScanlineEffect {
     }
   }
 
-  render(renderer: Renderer): void {
-    renderer.drawHorizontalLine(this.y, this.thickness, this.opacity);
+  render(renderer: Renderer, x = 0, top = 0, width = renderer.width): void {
+    const visibleTop = Math.max(0, this.y);
+    const visibleBottom = Math.min(this.screenHeight, this.y + this.thickness);
+    if (visibleBottom > visibleTop) {
+      renderer.drawHorizontalLine(
+        top + visibleTop,
+        visibleBottom - visibleTop,
+        this.opacity,
+        "white",
+        x,
+        width,
+      );
+    }
   }
 }
