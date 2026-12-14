@@ -1,7 +1,5 @@
 //src/ui/placements.ts
 
-import { Renderer } from "../engine/Renderer";
-
 export const Placements = {
   windowSize: {
     ninetwentyteneighty: {

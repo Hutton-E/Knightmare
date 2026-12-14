@@ -3,7 +3,6 @@ export class AssetManager {
   private images = new Map<string, HTMLImageElement>();
   private audio = new Map<string, HTMLAudioElement>();
   private animations = new Map<string, HTMLImageElement[]>();
-  private imageSets = new Map<string, HTMLImageElement[]>();
   private imageFolders = new Map<string, HTMLImageElement[]>();
 
   loadImage(key: string, src: string): Promise<HTMLImageElement> {

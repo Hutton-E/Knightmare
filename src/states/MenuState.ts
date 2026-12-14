@@ -12,7 +12,7 @@ import {
 import { Sounds } from "../assets/audio";
 import { Button } from "../ui/button";
 import { MenuBackdrop } from "../state_files/menu/MenuBackdrop";
-import { SelectLocation } from "./locationSelect";
+import { PlaceholderState } from "./PlaceholderState";
 
 export class MenuState implements GameState {
   private staticAnimation!: Animation;
@@ -25,21 +25,20 @@ export class MenuState implements GameState {
       120,
       380,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
-      () => this.context.changeState(new SelectLocation(this.context)),
+      () =>
+        this.context.changeState(
+          new PlaceholderState(this.context, Text.menu.ui.start),
+        ),
     ),
     new Button(
       `${Text.menu.ui.options}`,
       120,
       450,
       `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
-      () => this.context.changeState(new SelectLocation(this.context)),
-    ),
-    new Button(
-      `${Text.menu.ui.quit}`,
-      120,
-      520,
-      `${Text.menu.medSize}px ${Fonts.fnaf.family}`,
-      () => window.close(),
+      () =>
+        this.context.changeState(
+          new PlaceholderState(this.context, Text.menu.ui.options),
+        ),
     ),
   ];
 
@@ -62,6 +61,7 @@ export class MenuState implements GameState {
 
   exit(): void {
     this.context.audio.stop(Sounds.menu.mainMusic.id);
+    this.context.audio.stop(Sounds.menu.staticWave.id);
   }
 
   update(dt: number): void {

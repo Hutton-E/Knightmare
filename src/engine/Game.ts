@@ -19,7 +19,7 @@ export class Game {
   private assets: AssetManager;
   private audio: AudioManager;
   private context: GameContext;
-  private lastTime = 0;
+  private lastTime: number | null = null;
 
   constructor() {
     this.canvas = document.createElement("canvas");
@@ -71,7 +71,8 @@ export class Game {
   }
 
   private loop(timestamp: number): void {
-    const deltaTime = (timestamp - this.lastTime) / 1000;
+    const deltaTime =
+      this.lastTime === null ? 0 : (timestamp - this.lastTime) / 1000;
     this.lastTime = timestamp;
 
     this.stateMachine.update(deltaTime);
