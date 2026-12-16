@@ -77,6 +77,10 @@ export class Input {
     return this.keysPressedThisFrame.has(code);
   }
 
+  wasAnyKeyPressed(): boolean {
+    return this.keysPressedThisFrame.size > 0;
+  }
+
   endFrame(): void {
     this.keysPressedThisFrame.clear();
     this.mouseClicked = false;

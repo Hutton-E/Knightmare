@@ -32,6 +32,9 @@ export const Text = {
   levelSelect: {
     night: "NIGHT",
   },
+  newspaper: {
+    continue: "Press any button to continue",
+  },
   options: {
     sound: "SOUND",
     video: "VIDEO",

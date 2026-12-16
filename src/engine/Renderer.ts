@@ -21,10 +21,14 @@ export class Renderer {
     width: number,
     height: number,
     opacity = 1,
+    rotation = 0,
   ): void {
+    this.ctx.save();
     this.ctx.globalAlpha = opacity;
-    this.ctx.drawImage(image, x, y, width, height);
-    this.ctx.globalAlpha = 1;
+    this.ctx.translate(x + width / 2, y + height / 2);
+    this.ctx.rotate(rotation);
+    this.ctx.drawImage(image, -width / 2, -height / 2, width, height);
+    this.ctx.restore();
   }
 
   drawImageRegion(

@@ -46,11 +46,11 @@ export class Button {
     }
   }
 
-  render(renderer: Renderer, color = "white") {
+  render(renderer: Renderer, color = "white", hoverColor = "#FFD700") {
     renderer.drawText(this.text, this.x, this.y, {
       align: "center",
       font: this.font,
-      color: this.hovered ? "#FFD700" : color,
+      color: this.hovered ? hoverColor : color,
     });
   }
 }

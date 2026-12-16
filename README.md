@@ -10,9 +10,16 @@ a keyboard to continue.
 
 Start opens a placeholder save selection screen with three slots. Save files and
 progress persistence are not implemented yet. Selecting a slot opens a level
-selection placeholder with five night tabs and four columns per night; column
-selections are temporary and do not start a level.
+selection placeholder with five night tabs and four columns per night.
+Clicking Seamann on Night 1 opens the custom newspaper with a fade-in and slow
+zoom. The slightly tilted newspaper fills the game viewport, cropping its edges
+without stretching. After five seconds, "Press any button to continue" appears
+as black text without a background. Press any keyboard key or click the text to open
+Seamann's Coming Soon screen;
+the newspaper never advances automatically. Gameplay is not
+implemented yet.
 Subscreens provide a Back button in the upper-left corner and support Escape.
 Night 1's columns show panning location previews beneath the static effects.
 Only Seamann is initially unlocked; other Night 1 locations are locked and their
-camera previews remain stationary. Unlocks are not yet saved.
+camera previews remain stationary and centered. Unlocked previews begin panning
+from the center. Unlocks are not yet saved.

@@ -1,5 +1,6 @@
 import { Fonts } from "../assets/fonts";
 import { Animations } from "../assets/animationFrames";
+import { Sounds } from "../assets/audio";
 import { NightOneLocations, LockedIcon } from "../assets/locations";
 import { Animation, RandomBlipEffect, ScanlineEffect } from "../engine/Animation";
 import { CameraPan } from "../engine/CameraPan";
@@ -9,6 +10,8 @@ import { Button } from "../ui/button";
 import { createBackButton } from "../ui/backButton";
 import { Text } from "../ui/text";
 import { SaveSelectState } from "./SaveSelectState";
+import { NewspaperState } from "./NewspaperState";
+import { PlaceholderState } from "./PlaceholderState";
 
 const NIGHT_COUNT = 5;
 const COLUMN_COUNT = 4;
@@ -85,7 +88,18 @@ export class LevelSelectState implements GameState {
         centerX,
         centerY,
         font,
-        () => { this.selectedColumns[this.activeNight] = index; },
+        () => {
+          this.selectedColumns[this.activeNight] = index;
+          if (this.activeNight === 0 && NightOneLocations[index].id === "night1Seamann") {
+            this.context.changeState(new NewspaperState(this.context, () => {
+              this.context.changeState(new PlaceholderState(
+                this.context,
+                `${NightOneLocations[index].name} - ${Text.levelSelect.night} 1`,
+                () => this.context.changeState(this),
+              ));
+            }));
+          }
+        },
         { width: this.columnWidth, height: this.columnHeight, centerY },
       );
     });
@@ -93,7 +107,10 @@ export class LevelSelectState implements GameState {
     this.backButton = createBackButton(() => this.back());
   }
 
-  enter(): void {}
+  enter(): void {
+    this.context.audio.play(Sounds.menu.mainMusic, { restart: false });
+    this.context.audio.play(Sounds.menu.staticWave, { restart: false });
+  }
 
   exit(): void {}
 

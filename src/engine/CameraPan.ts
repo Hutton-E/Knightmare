@@ -22,7 +22,7 @@ export class CameraPan {
     const sourceWidth = width / scale;
     const sourceHeight = height / scale;
     const travel = this.image.width * scale - width;
-    const cycle = travel > 0 ? this.distance % (2 * travel) : 0;
+    const cycle = travel > 0 ? (this.distance + travel / 2) % (2 * travel) : 0;
     const offset = travel - Math.min(cycle, 2 * travel - cycle);
 
     renderer.drawImageRegion(

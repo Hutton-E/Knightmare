@@ -9,7 +9,7 @@ import type { GameContext } from "./GameContext";
 import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
 import { Animations } from "../assets/animationFrames";
-import { Images } from "../assets/images";
+import { Images, NewspaperImage } from "../assets/images";
 import { NightOneLocations, LockedIcon } from "../assets/locations";
 import { LevelProgress } from "./LevelProgress";
 
@@ -72,6 +72,7 @@ export class Game {
     await Promise.all([
       ...NightOneLocations.map(({ id, src }) => this.assets.loadImage(id, src)),
       this.assets.loadImage(LockedIcon.id, LockedIcon.src),
+      this.assets.loadImage(NewspaperImage.id, NewspaperImage.src),
     ]);
     this.stateMachine.changeState(new WarningState(this.context));
     requestAnimationFrame((t) => this.loop(t));
