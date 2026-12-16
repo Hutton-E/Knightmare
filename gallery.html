@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Knightmare | Screen gallery</title>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="/gallery.html">KNIGHTMARE</a>
+      <p class="eyebrow">SCREEN GALLERY</p>
+      <nav id="screens" aria-label="Game screens"></nav>
+      <p class="sidebar-note">Real game screens, isolated previews. No menu navigation required.</p>
+      <a class="game-link" href="/" target="_blank" rel="noopener">Open full game</a>
+    </aside>
+    <main>
+      <header class="toolbar">
+        <div>
+          <p class="eyebrow">INTERACTIVE PREVIEW</p>
+          <h1 id="screen-title">Loading gallery...</h1>
+        </div>
+        <div class="actions">
+          <button id="restart" type="button">Restart screen</button>
+          <a id="standalone" target="_blank" rel="noopener">Open standalone</a>
+        </div>
+      </header>
+      <p id="description" aria-live="polite"></p>
+      <div class="preview-frame">
+        <iframe id="preview" title="Game screen preview" allow="autoplay"></iframe>
+      </div>
+      <p class="hint">Click inside the preview for keyboard controls. Normal game navigation stays enabled; Restart restores the selected screen. Sound settings are shared with the game.</p>
+    </main>
+    <script type="module" src="/src/gallery/main.ts"></script>
+  </body>
+</html>

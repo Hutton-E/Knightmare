@@ -2,6 +2,35 @@
 
 A Five Nights at Freddy's inspired game built from scratch using TypeScript and the HTML5 Canvas API.
 
+## Screen gallery
+
+Run `npm run gallery` to start Vite and open a Storybook-style screen gallery.
+Select any screen in the sidebar to preview it directly, without navigating
+through the game. The gallery includes Warning, Main menu, Options, Save
+selection, Level selection, Newspaper, Seamann office, and Coming soon.
+
+Each preview runs the real game in an isolated frame with fresh state. Use
+**Restart screen** to reset animations and interactions, or **Open standalone**
+to test at full browser size. Click inside the preview before using the keyboard.
+The office preview includes mouse panning and the camera monitor toggle.
+Normal in-game navigation remains enabled inside previews.
+
+Gallery URLs are bookmarkable, for example `/gallery.html#seamann-office`.
+Standalone previews select their initial screen explicitly, for example
+`/gallery-preview.html?screen=seamann-office`. Selecting any story (including the
+current one) or using Restart creates a new preview frame, resetting its game
+state even after in-game navigation.
+To add a screen, add an entry and state factory to `src/gallery/screens.ts`.
+Sound settings use the same browser storage as the game; other preview state
+resets when switching screens. Audio may require interaction with the page,
+depending on browser autoplay settings.
+
+The gallery is development-only: `npm run dev`, `npm run build`, and the default
+game entry point keep their existing behavior. Gallery HTML pages are not included
+in the production build.
+
+## Game
+
 The game renders at a fixed 1280 x 720 resolution and scales to fit the browser
 window without stretching or cropping. Black bars fill any remaining space.
 The options screen provides master and per-channel sound controls, saved in the

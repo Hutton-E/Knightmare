@@ -6,6 +6,7 @@ import { AssetManager } from "./AssetManager";
 import { WarningState } from "../states/WarningState";
 import { Fonts } from "../assets/fonts";
 import type { GameContext } from "./GameContext";
+import type { GameState } from "./GameState";
 import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
 import { Animations } from "../assets/animationFrames";
@@ -60,7 +61,10 @@ export class Game {
     }
   }
 
-  async start(): Promise<void> {
+  async start(
+    createInitialState: (context: GameContext) => GameState =
+      (context) => new WarningState(context),
+  ): Promise<void> {
     await this.loadSounds(Sounds);
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
     for (const [name, animation] of Object.entries(Animations)) {
@@ -76,7 +80,7 @@ export class Game {
       this.assets.loadImage(SeamannOfficeImage.id, SeamannOfficeImage.src),
       this.assets.loadImage(CameraPullUpImage.id, CameraPullUpImage.src),
     ]);
-    this.stateMachine.changeState(new WarningState(this.context));
+    this.stateMachine.changeState(createInitialState(this.context));
     requestAnimationFrame((t) => this.loop(t));
   }
 
