@@ -1,7 +1,11 @@
 // src/assets/images.ts
 import newspaper from "./images/newspaper.png";
+import seamannOffice from "./night_location_images/night_1/seamann_office/stand_in.webp";
+import cameraPullUp from "./images/office/camera_pullup.webp";
 
 export const NewspaperImage = { id: "newspaper", src: newspaper } as const;
+export const SeamannOfficeImage = { id: "seamannOffice", src: seamannOffice } as const;
+export const CameraPullUpImage = { id: "cameraPullUp", src: cameraPullUp } as const;
 
 export const Images = {
   menuBackdrop: {

@@ -37,6 +37,7 @@ export class Animation {
   reset(): void {
     this.currentFrame = 0;
     this.timer = 0;
+    this.finished = false;
   }
 
   isFinished(): boolean {

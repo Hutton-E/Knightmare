@@ -2,6 +2,15 @@
 import { AudioChannel } from "../engine/AudioManager";
 
 export const Sounds = {
+  office: {
+    cameraFlip: {
+      id: "cameraFlip",
+      src: "/audio/blip3.wav",
+      channel: AudioChannel.SFX,
+      loop: false,
+      volume: 0.5,
+    },
+  },
   ui: {
     click: {
       id: "click",

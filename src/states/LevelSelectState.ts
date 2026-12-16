@@ -11,7 +11,7 @@ import { createBackButton } from "../ui/backButton";
 import { Text } from "../ui/text";
 import { SaveSelectState } from "./SaveSelectState";
 import { NewspaperState } from "./NewspaperState";
-import { PlaceholderState } from "./PlaceholderState";
+import { SeamannOfficeState } from "./SeamannOfficeState";
 
 const NIGHT_COUNT = 5;
 const COLUMN_COUNT = 4;
@@ -92,9 +92,8 @@ export class LevelSelectState implements GameState {
           this.selectedColumns[this.activeNight] = index;
           if (this.activeNight === 0 && NightOneLocations[index].id === "night1Seamann") {
             this.context.changeState(new NewspaperState(this.context, () => {
-              this.context.changeState(new PlaceholderState(
+              this.context.changeState(new SeamannOfficeState(
                 this.context,
-                `${NightOneLocations[index].name} - ${Text.levelSelect.night} 1`,
                 () => this.context.changeState(this),
               ));
             }));
