@@ -1,6 +1,7 @@
 import { SeamannOfficeImage } from "../assets/images";
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
+import { CameraMap } from "../ui/CameraMap";
 import { CameraPullUp } from "../ui/CameraPullUp";
 import { createBackButton } from "../ui/backButton";
 import type { Button } from "../ui/button";
@@ -12,6 +13,7 @@ export class SeamannOfficeState implements GameState {
   private office: HTMLImageElement;
   private backButton: Button;
   private camera: CameraPullUp;
+  private cameraMap: CameraMap;
   private pan = 0.5;
 
   constructor(
@@ -21,11 +23,13 @@ export class SeamannOfficeState implements GameState {
     this.office = context.assets.getImage(SeamannOfficeImage.id);
     this.backButton = createBackButton(back);
     this.camera = new CameraPullUp(context);
+    this.cameraMap = new CameraMap(context);
   }
 
   enter(): void {
     this.pan = 0.5;
     this.camera.reset();
+    this.cameraMap.reset();
   }
 
   exit(): void {}
@@ -44,6 +48,10 @@ export class SeamannOfficeState implements GameState {
         const target = Math.min(mouseX / renderer.width, 1);
         this.pan += (target - this.pan) * (1 - Math.exp(-PAN_RESPONSE * dt));
       }
+    }
+
+    if (this.camera.isOpen()) {
+      this.cameraMap.update();
     }
 
     this.backButton.update(renderer, input, audio);
@@ -67,6 +75,10 @@ export class SeamannOfficeState implements GameState {
         width,
         height,
       );
+    }
+
+    if (this.camera.isOpen()) {
+      this.cameraMap.render();
     }
 
     this.camera.render();

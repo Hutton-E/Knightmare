@@ -66,7 +66,7 @@ export const screens: readonly Screen[] = [
   {
     id: "seamann-office",
     title: "Seamann office",
-    description: "Mouse panning and camera toggle. Enter the bottom bar downward to raise or lower the camera.",
+    description: "Mouse panning and camera toggle. Enter the bottom bar downward to raise or lower the camera. When raised, the top and bottom floor maps show on the right half. Press E to edit the layout: drag to move, drag a corner to resize, C to copy the values.",
     createState: createOffice,
   },
   {

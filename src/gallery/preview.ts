@@ -1,5 +1,6 @@
 import { Game } from "../engine/Game";
 import { findScreen } from "./screens";
+import { layoutEditor } from "../ui/layoutEditor";
 import "../style.css";
 
 const status = document.querySelector<HTMLParagraphElement>("#status");
@@ -10,6 +11,7 @@ async function startPreview(status: HTMLParagraphElement): Promise<void> {
   const screen = findScreen(id);
   if (!screen) throw new Error(`Unknown gallery screen: "${id}". Open the screen gallery and select a screen.`);
   document.title = `Knightmare | ${screen.title}`;
+  layoutEditor.enable();
   await new Game().start(screen.createState);
   status.hidden = true;
 }
