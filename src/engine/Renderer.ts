@@ -55,6 +55,20 @@ export class Renderer {
     );
   }
 
+  // Scales without smoothing so pixel art stays crisp.
+  drawPixelArt(
+    source: CanvasImageSource,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void {
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.drawImage(source, x, y, width, height);
+    this.ctx.restore();
+  }
+
   drawText(
     text: string,
     x: number,

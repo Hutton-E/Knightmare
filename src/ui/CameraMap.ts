@@ -2,6 +2,7 @@ import { Fonts } from "../assets/fonts";
 import { SeamannBottomFloorImage, SeamannTopFloorImage } from "../assets/images";
 import type { GameContext } from "../engine/GameContext";
 import { Button } from "./button";
+import { CameraButtons } from "./CameraButtons";
 import { layoutEditor } from "./layoutEditor";
 
 // The bottom floor image has a stray white line along its last pixel rows.
@@ -17,8 +18,10 @@ const MAP_DEFAULT = { x: 736, y: 180, w: 448, h: 0 };
 export class CameraMap {
   private floors: HTMLImageElement[];
   private floor = 0;
+  private cameraButtons: CameraButtons;
 
   constructor(private context: GameContext) {
+    this.cameraButtons = new CameraButtons(context);
     // Floor 1 is the bottom floor, Floor 2 is the top floor.
     this.floors = [
       context.assets.getImage(SeamannBottomFloorImage.id),
@@ -28,35 +31,44 @@ export class CameraMap {
 
   reset(): void {
     this.floor = 0;
+    this.cameraButtons.reset();
   }
 
   update(): void {
     const { renderer, input, audio } = this.context;
+    layoutEditor.beginFrame();
     this.mapRect();
     const tabs = this.tabs();
+    this.cameraButtons.register(this.floor);
     layoutEditor.update(input);
     if (layoutEditor.isEditing()) return;
-    tabs.forEach(({ button }) => button.update(renderer, input, audio));
+    this.cameraButtons.update(this.floor);
+    tabs.forEach(({ button, hidden }) => {
+      if (!hidden) button.update(renderer, input, audio);
+    });
   }
 
   render(): void {
     const { renderer } = this.context;
     const image = this.floors[this.floor];
     const rect = this.mapRect();
-    renderer.drawImageRegion(
-      image,
-      0,
-      0,
-      image.width,
-      this.sourceHeight(image),
-      rect.x,
-      rect.y,
-      rect.w,
-      rect.h,
-    );
-    this.tabs().forEach(({ button }, index) =>
-      button.render(renderer, index === this.floor ? ACTIVE_COLOR : "white"),
-    );
+    if (!rect.hidden) {
+      renderer.drawImageRegion(
+        image,
+        0,
+        0,
+        image.width,
+        this.sourceHeight(image),
+        rect.x,
+        rect.y,
+        rect.w,
+        rect.h,
+      );
+    }
+    this.tabs().forEach(({ button, hidden }, index) => {
+      if (!hidden) button.render(renderer, index === this.floor ? ACTIVE_COLOR : "white");
+    });
+    this.cameraButtons.render(this.floor);
     layoutEditor.render(renderer);
   }
 
@@ -87,7 +99,7 @@ export class CameraMap {
         () => { this.floor = index; },
         { width: rect.w, height: rect.h, centerY },
       );
-      return { button };
+      return { button, hidden: rect.hidden };
     });
   }
 }
