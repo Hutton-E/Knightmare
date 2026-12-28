@@ -1,5 +1,6 @@
 // src/engine/animation.ts
 
+import { CameraStatic } from "../assets/animationFrames";
 import type { Renderer } from "./Renderer";
 
 export class Animation {
@@ -43,6 +44,56 @@ export class Animation {
   isFinished(): boolean {
     return this.finished;
   }
+}
+
+// Static whose opacity jitters every frame and occasionally spikes high or
+// dips low for a fraction of a second, like a bad CCTV feed.
+// All levels and timings live in CameraStatic (assets/animationFrames.ts).
+export class StaticFlicker {
+  private opacity: number = CameraStatic.baseOpacity;
+  private untilEvent = 0;
+  private eventLeft = 0;
+  private eventLevel = 0;
+
+  constructor() {
+    this.scheduleEvent();
+  }
+
+  private scheduleEvent(): void {
+    this.untilEvent = between(CameraStatic.eventGap);
+  }
+
+  // Forces a short strong burst, e.g. when the camera feed changes.
+  burst(): void {
+    this.eventLeft = CameraStatic.switchBurst.seconds;
+    this.eventLevel = CameraStatic.switchBurst.opacity;
+  }
+
+  update(dt: number): void {
+    if (this.eventLeft > 0) {
+      this.eventLeft -= dt;
+    } else {
+      this.untilEvent -= dt;
+      if (this.untilEvent <= 0) {
+        this.eventLeft = between(CameraStatic.eventLength);
+        this.eventLevel = between(
+          Math.random() < CameraStatic.highChance ? CameraStatic.highSpike : CameraStatic.lowDip,
+        );
+        this.scheduleEvent();
+      }
+    }
+    this.opacity = this.eventLeft > 0
+      ? this.eventLevel
+      : CameraStatic.baseOpacity + (Math.random() - 0.5) * 2 * CameraStatic.jitter;
+  }
+
+  getOpacity(): number {
+    return Math.min(1, Math.max(0, this.opacity));
+  }
+}
+
+function between({ min, max }: { min: number; max: number }): number {
+  return min + Math.random() * (max - min);
 }
 
 export class RandomBlipEffect {

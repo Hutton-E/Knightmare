@@ -51,7 +51,7 @@ export class SeamannOfficeState implements GameState {
     }
 
     if (this.camera.isOpen()) {
-      this.cameraMap.update();
+      this.cameraMap.update(dt);
     }
 
     this.backButton.update(renderer, input, audio);

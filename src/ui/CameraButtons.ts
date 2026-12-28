@@ -1,5 +1,5 @@
 import { Sounds } from "../assets/audio";
-import { CameraButtonImages } from "../assets/images";
+import { CameraButtonImages, CameraViewImages } from "../assets/images";
 import type { GameContext } from "../engine/GameContext";
 import { layoutEditor, type LayoutRect } from "./layoutEditor";
 
@@ -40,7 +40,7 @@ function recolor(image: HTMLImageElement, background: number): HTMLCanvasElement
 
 export class CameraButtons {
   private buttons: CameraButton[];
-  private selected: string | null = null;
+  private selected: { floor: number; label: string } | null = null;
   private hovered: string | null = null;
 
   constructor(private context: GameContext) {
@@ -57,6 +57,24 @@ export class CameraButtons {
   reset(): void {
     this.selected = null;
     this.hovered = null;
+  }
+
+  isSelected(): boolean {
+    return this.selected !== null;
+  }
+
+  // Changes whenever a different camera is picked, even re-picking on another floor.
+  selectionKey(): string | null {
+    return this.selected && `${this.selected.floor}:${this.selected.label}`;
+  }
+
+  // The feed for the selected camera, or null when nothing is selected or it has no asset yet.
+  selectedView(): HTMLImageElement | null {
+    const selected = this.selected;
+    const view = selected && CameraViewImages.find(
+      ({ floor, label }) => floor === selected.floor && label === selected.label,
+    );
+    return view ? this.context.assets.getImage(view.id) : null;
   }
 
   // Registers the floor's buttons with the layout editor; call before editor input.
@@ -76,7 +94,7 @@ export class CameraButtons {
       }
     });
     if (this.hovered && input.wasMouseClicked()) {
-      this.selected = this.hovered;
+      this.selected = { floor, label: this.hovered };
       audio.play(Sounds.ui.click);
     }
   }
@@ -87,7 +105,7 @@ export class CameraButtons {
       const { x, y, w, h, hidden } = this.rect(floor, button.label, index);
       if (hidden) return;
       const hovered = !layoutEditor.isEditing() && button.label === this.hovered;
-      const lit = hovered || button.label === this.selected;
+      const lit = hovered || (this.selected?.floor === floor && button.label === this.selected.label);
       renderer.drawPixelArt(lit ? button.highlighted : button.normal, x, y, w, h);
     });
   }

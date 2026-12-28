@@ -41,7 +41,10 @@ export class Renderer {
     y: number,
     width: number,
     height: number,
+    opacity = 1,
   ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
     this.ctx.drawImage(
       image,
       sourceX,
@@ -53,6 +56,7 @@ export class Renderer {
       width,
       height,
     );
+    this.ctx.restore();
   }
 
   // Scales without smoothing so pixel art stays crisp.

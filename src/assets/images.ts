@@ -15,6 +15,14 @@ import seamannOffice from "./night_location_images/night_1/seamann_office/stand_
 import cameraPullUp from "./images/office/camera_pullup.webp";
 import seamannTopFloor from "./night_location_images/night_1/seamann_map/top_floor.webp";
 import seamannBottomFloor from "./night_location_images/night_1/seamann_map/bottom_floor.webp";
+import camDen1 from "./night_location_images/night_1/seamann_camera_locations/Den1.webp";
+import camDen2 from "./night_location_images/night_1/seamann_camera_locations/Den2.webp";
+import camTheater from "./night_location_images/night_1/seamann_camera_locations/Theater.webp";
+import camMensaHallway from "./night_location_images/night_1/seamann_camera_locations/MensaHallway.webp";
+import camMensaXCTables from "./night_location_images/night_1/seamann_camera_locations/MensaXCTables.webp";
+import camMensaLines from "./night_location_images/night_1/seamann_camera_locations/MensaLines.webp";
+import camMensaEntrance from "./night_location_images/night_1/seamann_camera_locations/MensaEntrance.webp";
+import camBallroom from "./night_location_images/night_1/seamann_camera_locations/Ballroom.webp";
 
 export const NewspaperImage = { id: "newspaper", src: newspaper } as const;
 export const SeamannOfficeImage = { id: "seamannOffice", src: seamannOffice } as const;
@@ -43,4 +51,17 @@ export const CameraButtonImages = [
   { id: "cameraButton5", label: "5", src: camButton5 },
   { id: "cameraButton6", label: "6", src: camButton6 },
   { id: "cameraButton7", label: "7", src: camButton7 },
+] as const;
+
+// Camera feeds by floor index (0 = Floor 1, 1 = Floor 2) and button label.
+// Cameras without an asset yet are simply absent.
+export const CameraViewImages = [
+  { id: "cameraViewFloor1Cam1A", floor: 0, label: "1A", src: camDen1 },
+  { id: "cameraViewFloor1Cam1B", floor: 0, label: "1B", src: camDen2 },
+  { id: "cameraViewFloor1Cam1C", floor: 0, label: "1C", src: camTheater },
+  { id: "cameraViewFloor2Cam1C", floor: 1, label: "1C", src: camMensaHallway },
+  { id: "cameraViewFloor2Cam2B", floor: 1, label: "2B", src: camMensaXCTables },
+  { id: "cameraViewFloor2Cam2A", floor: 1, label: "2A", src: camMensaLines },
+  { id: "cameraViewFloor2Cam1B", floor: 1, label: "1B", src: camMensaEntrance },
+  { id: "cameraViewFloor2Cam1A", floor: 1, label: "1A", src: camBallroom },
 ] as const;

@@ -1,9 +1,12 @@
 import { Fonts } from "../assets/fonts";
 import { SeamannBottomFloorImage, SeamannTopFloorImage } from "../assets/images";
+import { Animation, StaticFlicker } from "../engine/Animation";
+import { Animations, CameraStatic } from "../assets/animationFrames";
 import type { GameContext } from "../engine/GameContext";
 import { Button } from "./button";
 import { CameraButtons } from "./CameraButtons";
-import { layoutEditor } from "./layoutEditor";
+import { CameraPanControls } from "./CameraPanControls";
+import { layoutEditor, type LayoutRect } from "./layoutEditor";
 
 // The bottom floor image has a stray white line along its last pixel rows.
 const CROPPED_BOTTOM_ROWS = 2;
@@ -13,15 +16,36 @@ const TAB_DEFAULTS = [
   { x: 800, y: 124, w: 150, h: 44 },
   { x: 970, y: 124, w: 150, h: 44 },
 ];
+const PROMPT_TEXT = "Press a camera to view its feed";
+const PROMPT_FONT_SIZE = 32;
+const PROMPT_MAX_WIDTH = 0.9;
+const VIEWPORT_DEFAULT = { x: 40, y: 150, w: 640, h: 400 };
 const MAP_DEFAULT = { x: 736, y: 180, w: 448, h: 0 };
 
 export class CameraMap {
   private floors: HTMLImageElement[];
   private floor = 0;
   private cameraButtons: CameraButtons;
+  private staticAnimation: Animation;
+  private staticFlicker = new StaticFlicker();
+  private blip: Animation;
+  private blipPlaying = false;
+  private panControls: CameraPanControls;
+  private lastSelection: string | null = null;
 
   constructor(private context: GameContext) {
+    this.staticAnimation = new Animation(
+      context.assets.getAnimation("menuStatic"),
+      Animations.menuStatic.fps,
+      Animations.menuStatic.loop,
+    );
+    this.blip = new Animation(
+      context.assets.getAnimation("menuBlips"),
+      CameraStatic.blip.fps,
+      false,
+    );
     this.cameraButtons = new CameraButtons(context);
+    this.panControls = new CameraPanControls(context);
     // Floor 1 is the bottom floor, Floor 2 is the top floor.
     this.floors = [
       context.assets.getImage(SeamannBottomFloorImage.id),
@@ -32,17 +56,40 @@ export class CameraMap {
   reset(): void {
     this.floor = 0;
     this.cameraButtons.reset();
+    this.lastSelection = null;
+    this.blipPlaying = false;
+    this.panControls.reset();
   }
 
-  update(): void {
+  update(dt: number): void {
     const { renderer, input, audio } = this.context;
     layoutEditor.beginFrame();
+    // Registered first so it sits beneath the map and buttons when dragging.
+    this.viewportRect();
     this.mapRect();
     const tabs = this.tabs();
     this.cameraButtons.register(this.floor);
+    this.panControls.register();
     layoutEditor.update(input);
+    this.staticAnimation.update(dt);
+    this.staticFlicker.update(dt);
+    this.panControls.update(dt);
+    if (this.blipPlaying) {
+      this.blip.update(dt);
+      if (this.blip.isFinished()) this.blipPlaying = false;
+    }
     if (layoutEditor.isEditing()) return;
     this.cameraButtons.update(this.floor);
+    const selection = this.cameraButtons.selectionKey();
+    if (selection !== this.lastSelection) {
+      this.lastSelection = selection;
+      this.staticFlicker.burst();
+      this.panControls.reset();
+      if (selection) {
+        this.blip.reset();
+        this.blipPlaying = true;
+      }
+    }
     tabs.forEach(({ button, hidden }) => {
       if (!hidden) button.update(renderer, input, audio);
     });
@@ -51,6 +98,23 @@ export class CameraMap {
   render(): void {
     const { renderer } = this.context;
     const image = this.floors[this.floor];
+    const viewport = this.viewportRect();
+    if (!viewport.hidden) {
+      const view = this.cameraButtons.selectedView();
+      if (!this.cameraButtons.isSelected()) this.drawPrompt(viewport);
+      if (view) this.drawCover(view, viewport, 1, this.panControls.getPosition());
+      if (this.cameraButtons.isSelected()) {
+        this.drawCover(
+          this.staticAnimation.getFrame(),
+          viewport,
+          this.staticFlicker.getOpacity(),
+        );
+      }
+      if (this.blipPlaying) {
+        this.drawCover(this.blip.getFrame(), viewport, CameraStatic.blip.opacity);
+      }
+      renderer.drawRectangle(viewport.x, viewport.y, viewport.w, viewport.h, "white");
+    }
     const rect = this.mapRect();
     if (!rect.hidden) {
       renderer.drawImageRegion(
@@ -69,11 +133,49 @@ export class CameraMap {
       if (!hidden) button.render(renderer, index === this.floor ? ACTIVE_COLOR : "white");
     });
     this.cameraButtons.render(this.floor);
+    this.panControls.render();
     layoutEditor.render(renderer);
+  }
+
+  // Centred in the viewport; shrinks if the viewport is too narrow for it.
+  private drawPrompt(rect: LayoutRect): void {
+    const { renderer } = this.context;
+    const family = Fonts.fnaf.family;
+    const width = renderer.measureText(PROMPT_TEXT, `${PROMPT_FONT_SIZE}px ${family}`).width;
+    const size = Math.floor(Math.min(PROMPT_FONT_SIZE, (PROMPT_FONT_SIZE * rect.w * PROMPT_MAX_WIDTH) / width));
+    renderer.drawText(PROMPT_TEXT, rect.x + rect.w / 2, rect.y + rect.h / 2 + size * 0.35, {
+      align: "center",
+      font: `${size}px ${family}`,
+    });
+  }
+
+  // Fills the viewport without distorting the image, cropping any overflow.
+  // pan picks which horizontal slice of the overflow is visible.
+  private drawCover(image: HTMLImageElement, rect: LayoutRect, opacity = 1, pan = 0.5): void {
+    const scale = Math.max(rect.w / image.width, rect.h / image.height);
+    const sw = rect.w / scale;
+    const sh = rect.h / scale;
+    this.context.renderer.drawImageRegion(
+      image,
+      (image.width - sw) * pan,
+      (image.height - sh) / 2,
+      sw,
+      sh,
+      rect.x,
+      rect.y,
+      rect.w,
+      rect.h,
+      opacity,
+    );
   }
 
   private sourceHeight(image: HTMLImageElement): number {
     return image.height - CROPPED_BOTTOM_ROWS;
+  }
+
+  // Where the selected camera's image will appear.
+  private viewportRect() {
+    return layoutEditor.rect("camera viewport", VIEWPORT_DEFAULT);
   }
 
   private mapRect() {
