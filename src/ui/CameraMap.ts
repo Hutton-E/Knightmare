@@ -1,3 +1,4 @@
+import type { KnightAI } from "../ai/KnightAI";
 import { Fonts } from "../assets/fonts";
 import { SeamannBottomFloorImage, SeamannTopFloorImage } from "../assets/images";
 import { Animation, StaticFlicker } from "../engine/Animation";
@@ -6,6 +7,7 @@ import type { GameContext } from "../engine/GameContext";
 import { Button } from "./button";
 import { CameraButtons } from "./CameraButtons";
 import { CameraPanControls } from "./CameraPanControls";
+import { KnightDebug } from "./KnightDebug";
 import { layoutEditor, type LayoutRect } from "./layoutEditor";
 
 // The bottom floor image has a stray white line along its last pixel rows.
@@ -33,7 +35,11 @@ export class CameraMap {
   private panControls: CameraPanControls;
   private lastSelection: string | null = null;
 
-  constructor(private context: GameContext) {
+  constructor(
+    private context: GameContext,
+    private knight: KnightAI,
+    private knightDebug: KnightDebug,
+  ) {
     this.staticAnimation = new Animation(
       context.assets.getAnimation("menuStatic"),
       Animations.menuStatic.fps,
@@ -51,6 +57,15 @@ export class CameraMap {
       context.assets.getImage(SeamannBottomFloorImage.id),
       context.assets.getImage(SeamannTopFloorImage.id),
     ];
+  }
+
+  // The camera node being watched, for the knight AI to react to.
+  selectedNode(): string | null {
+    return this.cameraButtons.selectedNode();
+  }
+
+  visibleNodes(): string[] {
+    return this.cameraButtons.visibleNodes();
   }
 
   reset(): void {
@@ -100,7 +115,9 @@ export class CameraMap {
     const image = this.floors[this.floor];
     const viewport = this.viewportRect();
     if (!viewport.hidden) {
-      const view = this.cameraButtons.selectedView();
+      const knightHere = this.knight.node === this.cameraButtons.selectedNode();
+      const knightView = knightHere ? this.cameraButtons.selectedKnightView(this.knight.visitCount()) : null;
+      const view = knightView ?? this.cameraButtons.selectedView();
       if (!this.cameraButtons.isSelected()) this.drawPrompt(viewport);
       if (view) {
         this.drawCover(view, viewport, 1, this.panControls.getPosition(), CameraPanTuning.feedZoom);
@@ -112,6 +129,7 @@ export class CameraMap {
           this.staticFlicker.getOpacity(),
         );
       }
+      if (knightHere && !knightView) this.drawKnightPlaceholder(viewport);
       if (this.blipPlaying) {
         this.drawCover(this.blip.getFrame(), viewport, CameraStatic.blip.opacity);
       }
@@ -134,9 +152,20 @@ export class CameraMap {
     this.tabs().forEach(({ button, hidden }, index) => {
       if (!hidden) button.render(renderer, index === this.floor ? ACTIVE_COLOR : "white");
     });
-    this.cameraButtons.render(this.floor);
+    this.cameraButtons.render(this.floor, this.knight.node);
     this.panControls.render();
+    this.knightDebug.render(this.floor, (floor, label) => this.cameraButtons.centerOf(floor, label));
     layoutEditor.render(renderer);
+  }
+
+  // Stand-in for cameras that have no knight art yet.
+  private drawKnightPlaceholder(rect: LayoutRect): void {
+    const { renderer } = this.context;
+    renderer.fillRectangle(rect.x, rect.y + rect.h - 70, rect.w, 50, "#800000", 0.55);
+    renderer.drawText(`KNIGHT (${this.knight.stage()})`, rect.x + rect.w / 2, rect.y + rect.h - 34, {
+      align: "center",
+      font: `32px ${Fonts.fnaf.family}`,
+    });
   }
 
   // Centred in the viewport; shrinks if the viewport is too narrow for it.

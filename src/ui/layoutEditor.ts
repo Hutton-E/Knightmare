@@ -76,16 +76,27 @@ class LayoutEditor {
 
   // Returns the live rect for an element, registering it on first use.
   rect(id: string, defaults: LayoutRect, aspect?: number): LayoutRect {
-    let item = this.items.get(id);
-    if (!item) {
-      const stored = (this.enabled ? this.saved[id] : undefined) ?? this.shipped[id] ?? defaults;
-      item = { rect: { ...stored }, defaults, aspect };
-      this.items.set(id, item);
-    }
+    const item = this.ensure(id, defaults);
     this.active.add(id);
     item.aspect = aspect;
     if (aspect) item.rect.h = item.rect.w * aspect;
     return item.rect;
+  }
+
+  // Reads an element's rect without showing it in edit mode, e.g. to check
+  // whether an element on another screen or floor is deleted.
+  peek(id: string, defaults: LayoutRect): LayoutRect {
+    return this.ensure(id, defaults).rect;
+  }
+
+  private ensure(id: string, defaults: LayoutRect): Item {
+    let item = this.items.get(id);
+    if (!item) {
+      const stored = (this.enabled ? this.saved[id] : undefined) ?? this.shipped[id] ?? defaults;
+      item = { rect: { ...stored }, defaults };
+      this.items.set(id, item);
+    }
+    return item;
   }
 
   update(input: Input): void {

@@ -1,19 +1,28 @@
+import { KnightAI } from "../ai/KnightAI";
+import { SeamannGraph } from "../ai/knightGraph";
+import { Fonts } from "../assets/fonts";
 import { SeamannOfficeImage } from "../assets/images";
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import { CameraMap } from "../ui/CameraMap";
 import { CameraPullUp } from "../ui/CameraPullUp";
+import { KnightDebug } from "../ui/KnightDebug";
 import { createBackButton } from "../ui/backButton";
 import type { Button } from "../ui/button";
+import { layoutEditor } from "../ui/layoutEditor";
 
 const OFFICE_ZOOM = 1.1;
 const PAN_RESPONSE = 8;
+// Placeholder difficulty until nights define their own AI levels.
+const KNIGHT_AI_LEVEL = 6;
 
 export class SeamannOfficeState implements GameState {
   private office: HTMLImageElement;
   private backButton: Button;
   private camera: CameraPullUp;
   private cameraMap: CameraMap;
+  private knight: KnightAI;
+  private knightDebug: KnightDebug;
   private pan = 0.5;
 
   constructor(
@@ -23,13 +32,21 @@ export class SeamannOfficeState implements GameState {
     this.office = context.assets.getImage(SeamannOfficeImage.id);
     this.backButton = createBackButton(back);
     this.camera = new CameraPullUp(context);
-    this.cameraMap = new CameraMap(context);
+    this.knight = new KnightAI(SeamannGraph, { aiLevel: KNIGHT_AI_LEVEL });
+    this.knightDebug = new KnightDebug(context, this.knight, SeamannGraph);
+    this.cameraMap = new CameraMap(context, this.knight, this.knightDebug);
   }
 
   enter(): void {
     this.pan = 0.5;
     this.camera.reset();
     this.cameraMap.reset();
+    this.knight.aiLevel = KNIGHT_AI_LEVEL;
+    this.knight.director.power = 1;
+    this.knight.director.sanity = 1;
+    this.knight.setAvailable(this.cameraMap.visibleNodes());
+    this.knight.reset();
+    this.knightDebug.reset();
   }
 
   exit(): void {}
@@ -38,6 +55,16 @@ export class SeamannOfficeState implements GameState {
     const { renderer, input, audio } = this.context;
     if (input.wasPressed("Escape")) {
       this.back();
+      return;
+    }
+
+    this.knight.setAvailable(this.cameraMap.visibleNodes());
+    this.knightDebug.update();
+    const watching = this.camera.isOpen() && this.cameraMap.selectedNode() === this.knight.node;
+    this.knight.tick(dt * this.knightDebug.timeScale(), watching);
+    if (this.knight.phase === "attacked" && !layoutEditor.isEditing()) {
+      if (input.wasPressed("Enter")) this.knight.reset();
+      this.backButton.update(renderer, input, audio);
       return;
     }
 
@@ -82,6 +109,19 @@ export class SeamannOfficeState implements GameState {
     }
 
     this.camera.render();
+    if (this.knight.phase === "attacked" && !layoutEditor.isEditing()) this.renderAttack();
     this.backButton.render(renderer);
+  }
+
+  // Stand-in jumpscare until the real one exists.
+  private renderAttack(): void {
+    const { renderer } = this.context;
+    renderer.fillRectangle(0, 0, renderer.width, renderer.height, "#600000", 0.85);
+    const font = `72px ${Fonts.fnaf.family}`;
+    renderer.drawText("THE KNIGHT GOT YOU", renderer.width / 2, renderer.height / 2, { align: "center", font });
+    renderer.drawText("Press Enter to try again", renderer.width / 2, renderer.height / 2 + 60, {
+      align: "center",
+      font: `32px ${Fonts.fnaf.family}`,
+    });
   }
 }

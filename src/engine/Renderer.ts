@@ -126,6 +126,36 @@ export class Renderer {
     this.ctx.restore();
   }
 
+  drawLine(
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    color = "white",
+    thickness = 2,
+    opacity = 1,
+  ): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.strokeStyle = color;
+    this.ctx.lineWidth = thickness;
+    this.ctx.beginPath();
+    this.ctx.moveTo(x1, y1);
+    this.ctx.lineTo(x2, y2);
+    this.ctx.stroke();
+    this.ctx.restore();
+  }
+
+  fillCircle(x: number, y: number, radius: number, color: string, opacity = 1): void {
+    this.ctx.save();
+    this.ctx.globalAlpha = opacity;
+    this.ctx.fillStyle = color;
+    this.ctx.beginPath();
+    this.ctx.arc(x, y, radius, 0, Math.PI * 2);
+    this.ctx.fill();
+    this.ctx.restore();
+  }
+
   fillRectangle(
     x: number,
     y: number,

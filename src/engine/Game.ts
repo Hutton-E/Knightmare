@@ -10,7 +10,7 @@ import type { GameState } from "./GameState";
 import { Sounds } from "../assets/audio";
 import { AudioManager } from "./AudioManager";
 import { Animations } from "../assets/animationFrames";
-import { CameraButtonImages, CameraViewImages, CameraPullUpImage, Images, NewspaperImage, SeamannBottomFloorImage, SeamannOfficeImage, SeamannTopFloorImage } from "../assets/images";
+import { CameraButtonImages, CameraKnightImages, CameraViewImages, CameraPullUpImage, Images, NewspaperImage, SeamannBottomFloorImage, SeamannOfficeImage, SeamannTopFloorImage } from "../assets/images";
 import { NightOneLocations, LockedIcon } from "../assets/locations";
 import { LevelProgress } from "./LevelProgress";
 
@@ -80,6 +80,7 @@ export class Game {
       this.assets.loadImage(SeamannOfficeImage.id, SeamannOfficeImage.src),
       ...CameraButtonImages.map(({ id, src }) => this.assets.loadImage(id, src)),
       ...CameraViewImages.map(({ id, src }) => this.assets.loadImage(id, src)),
+      ...CameraKnightImages.map(({ id, src }) => this.assets.loadImage(id, src)),
       this.assets.loadImage(CameraPullUpImage.id, CameraPullUpImage.src),
       this.assets.loadImage(SeamannTopFloorImage.id, SeamannTopFloorImage.src),
       this.assets.loadImage(SeamannBottomFloorImage.id, SeamannBottomFloorImage.src),
