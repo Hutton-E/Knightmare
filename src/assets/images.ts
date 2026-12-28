@@ -22,6 +22,7 @@ import camMensaHallway from "./night_location_images/night_1/seamann_camera_loca
 import camMensaXCTables from "./night_location_images/night_1/seamann_camera_locations/MensaXCTables.webp";
 import camMensaLines from "./night_location_images/night_1/seamann_camera_locations/MensaLines.webp";
 import camMensaEntrance from "./night_location_images/night_1/seamann_camera_locations/MensaEntrance.webp";
+import camMainStageTheater from "./night_location_images/night_1/seamann_camera_locations/MainStageTheater.webp";
 import camBallroom from "./night_location_images/night_1/seamann_camera_locations/Ballroom.webp";
 
 export const NewspaperImage = { id: "newspaper", src: newspaper } as const;
@@ -59,6 +60,7 @@ export const CameraViewImages = [
   { id: "cameraViewFloor1Cam1A", floor: 0, label: "1A", src: camDen1 },
   { id: "cameraViewFloor1Cam1B", floor: 0, label: "1B", src: camDen2 },
   { id: "cameraViewFloor1Cam1C", floor: 0, label: "1C", src: camTheater },
+  { id: "cameraViewFloor1Cam4A", floor: 0, label: "4A", src: camMainStageTheater },
   { id: "cameraViewFloor2Cam1C", floor: 1, label: "1C", src: camMensaHallway },
   { id: "cameraViewFloor2Cam2B", floor: 1, label: "2B", src: camMensaXCTables },
   { id: "cameraViewFloor2Cam2A", floor: 1, label: "2A", src: camMensaLines },

@@ -1,7 +1,7 @@
 import { Fonts } from "../assets/fonts";
 import { SeamannBottomFloorImage, SeamannTopFloorImage } from "../assets/images";
 import { Animation, StaticFlicker } from "../engine/Animation";
-import { Animations, CameraStatic } from "../assets/animationFrames";
+import { Animations, CameraPanTuning, CameraStatic } from "../assets/animationFrames";
 import type { GameContext } from "../engine/GameContext";
 import { Button } from "./button";
 import { CameraButtons } from "./CameraButtons";
@@ -102,7 +102,9 @@ export class CameraMap {
     if (!viewport.hidden) {
       const view = this.cameraButtons.selectedView();
       if (!this.cameraButtons.isSelected()) this.drawPrompt(viewport);
-      if (view) this.drawCover(view, viewport, 1, this.panControls.getPosition());
+      if (view) {
+        this.drawCover(view, viewport, 1, this.panControls.getPosition(), CameraPanTuning.feedZoom);
+      }
       if (this.cameraButtons.isSelected()) {
         this.drawCover(
           this.staticAnimation.getFrame(),
@@ -150,9 +152,10 @@ export class CameraMap {
   }
 
   // Fills the viewport without distorting the image, cropping any overflow.
-  // pan picks which horizontal slice of the overflow is visible.
-  private drawCover(image: HTMLImageElement, rect: LayoutRect, opacity = 1, pan = 0.5): void {
-    const scale = Math.max(rect.w / image.width, rect.h / image.height);
+  // pan picks which horizontal slice of the overflow is visible; zoom > 1
+  // magnifies the image so there is overflow to pan across.
+  private drawCover(image: HTMLImageElement, rect: LayoutRect, opacity = 1, pan = 0.5, zoom = 1): void {
+    const scale = zoom * Math.max(rect.w / image.width, rect.h / image.height);
     const sw = rect.w / scale;
     const sh = rect.h / scale;
     this.context.renderer.drawImageRegion(
