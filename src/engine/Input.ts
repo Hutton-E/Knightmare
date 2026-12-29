@@ -1,3 +1,5 @@
+import { GAME_HEIGHT, GAME_WIDTH } from "./Renderer";
+
 export class Input {
   private keysDown = new Set<string>();
   private keysPressedThisFrame = new Set<string>();
@@ -38,8 +40,9 @@ export class Input {
 
   private updatePointerPosition(e: PointerEvent): void {
     const rect = this.canvas.getBoundingClientRect();
-    this.mouseX = ((e.clientX - rect.left) * this.canvas.width) / rect.width;
-    this.mouseY = ((e.clientY - rect.top) * this.canvas.height) / rect.height;
+    // Game units, not canvas pixels, so the render resolution doesn't matter.
+    this.mouseX = ((e.clientX - rect.left) * GAME_WIDTH) / rect.width;
+    this.mouseY = ((e.clientY - rect.top) * GAME_HEIGHT) / rect.height;
   }
 
   getMouseX() {

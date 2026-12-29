@@ -18,6 +18,7 @@ export const Text = {
       quit: "QUIT",
       quitBlocked: "Please close this tab to quit.",
       back: "BACK",
+      backToMenu: "BACK TO MENU",
       comingSoon: "COMING SOON",
     },
     smallSize: 20,
@@ -47,5 +48,9 @@ export const Text = {
     sfx: "SFX",
     voice: "VOICE",
     ui: "UI",
+    frameRate: "FRAME RATE",
+    fps: "FPS",
+    unlimited: "UNLIMITED",
+    resolution: "RESOLUTION",
   },
 } as const;

@@ -10,6 +10,7 @@ import { KnightDebug } from "../ui/KnightDebug";
 import { createBackButton } from "../ui/backButton";
 import type { Button } from "../ui/button";
 import { layoutEditor } from "../ui/layoutEditor";
+import { OptionsState } from "./OptionsState";
 
 const OFFICE_ZOOM = 1.1;
 const PAN_RESPONSE = 8;
@@ -23,14 +24,20 @@ export class SeamannOfficeState implements GameState {
   private cameraMap: CameraMap;
   private knight: KnightAI;
   private knightDebug: KnightDebug;
+  private options: OptionsState;
+  private paused = false;
   private pan = 0.5;
 
   constructor(
     private context: GameContext,
-    private back: () => void,
+    back: () => void,
   ) {
     this.office = context.assets.getImage(SeamannOfficeImage.id);
-    this.backButton = createBackButton(back);
+    this.backButton = createBackButton(() => this.pause());
+    this.options = new OptionsState(context, {
+      onResume: () => this.resume(),
+      onQuit: () => back(),
+    });
     this.camera = new CameraPullUp(context);
     this.knight = new KnightAI(SeamannGraph, { aiLevel: KNIGHT_AI_LEVEL });
     this.knightDebug = new KnightDebug(context, this.knight, SeamannGraph);
@@ -38,6 +45,7 @@ export class SeamannOfficeState implements GameState {
   }
 
   enter(): void {
+    this.paused = false;
     this.pan = 0.5;
     this.camera.reset();
     this.cameraMap.reset();
@@ -53,8 +61,12 @@ export class SeamannOfficeState implements GameState {
 
   update(dt: number): void {
     const { renderer, input, audio } = this.context;
+    if (this.paused) {
+      this.options.update();
+      return;
+    }
     if (input.wasPressed("Escape")) {
-      this.back();
+      this.pause();
       return;
     }
 
@@ -110,7 +122,19 @@ export class SeamannOfficeState implements GameState {
 
     this.camera.render();
     if (this.knight.phase === "attacked" && !layoutEditor.isEditing()) this.renderAttack();
+    if (this.paused) {
+      this.options.render();
+      return;
+    }
     this.backButton.render(renderer);
+  }
+
+  private pause(): void {
+    this.paused = true;
+  }
+
+  private resume(): void {
+    this.paused = false;
   }
 
   // Stand-in jumpscare until the real one exists.

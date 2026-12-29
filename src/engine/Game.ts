@@ -1,5 +1,6 @@
 // src/engine/Game.ts
 import { Renderer } from "./Renderer";
+import { GraphicsSettings } from "./GraphicsSettings";
 import { Input } from "./Input";
 import { StateMachine } from "./StateMachine";
 import { AssetManager } from "./AssetManager";
@@ -14,6 +15,8 @@ import { CameraButtonImages, CameraKnightImages, CameraViewImages, CameraPullUpI
 import { NightOneLocations, LockedIcon } from "../assets/locations";
 import { LevelProgress } from "./LevelProgress";
 
+const MAX_DELTA = 0.1;
+
 export class Game {
   private canvas: HTMLCanvasElement;
   private renderer: Renderer;
@@ -22,22 +25,26 @@ export class Game {
   private assets: AssetManager;
   private audio: AudioManager;
   private context: GameContext;
+  private graphics = new GraphicsSettings();
   private lastTime: number | null = null;
+  // When the next frame is due under the frame rate cap.
+  private nextFrameAt = 0;
 
   constructor() {
     this.canvas = document.createElement("canvas");
-    this.canvas.width = 1280;
-    this.canvas.height = 720;
     this.assets = new AssetManager();
     this.audio = new AudioManager(this.assets);
     document.body.appendChild(this.canvas);
 
-    const ctx = this.canvas.getContext("2d");
+    // The canvas is always opaque, so the browser can skip blending it with the page.
+    const ctx = this.canvas.getContext("2d", { alpha: false });
     if (!ctx) {
       throw new Error("Could not create rendering context.");
     }
 
     this.renderer = new Renderer(ctx);
+    this.renderer.setPixelRatio(this.graphics.resolution);
+    this.graphics.onChange(() => this.renderer.setPixelRatio(this.graphics.resolution));
     this.input = new Input(this.canvas);
     this.stateMachine = new StateMachine();
 
@@ -48,17 +55,18 @@ export class Game {
       audio: this.audio,
       assets: this.assets,
       levelProgress: new LevelProgress(),
+      graphics: this.graphics,
     };
   }
 
   private async loadSounds(sounds: Record<string, any>): Promise<void> {
-    for (const value of Object.values(sounds)) {
-      if ("id" in value && "src" in value) {
-        await this.assets.loadAudio(value.id, value.src);
-      } else {
-        await this.loadSounds(value);
-      }
-    }
+    await Promise.all(
+      Object.values(sounds).map((value) =>
+        "id" in value && "src" in value
+          ? this.assets.loadAudio(value.id, value.src)
+          : this.loadSounds(value),
+      ),
+    );
   }
 
   async start(
@@ -67,12 +75,14 @@ export class Game {
   ): Promise<void> {
     await this.loadSounds(Sounds);
     await this.assets.loadFont(Fonts.fnaf.family, Fonts.fnaf.src);
-    for (const [name, animation] of Object.entries(Animations)) {
-      await this.assets.loadAnimation(name, animation.folder);
-    }
-    for (const [name, image] of Object.entries(Images)) {
-      await this.assets.loadImageFolder(name, image.folder);
-    }
+    await Promise.all([
+      ...Object.entries(Animations).map(([name, animation]) =>
+        this.assets.loadAnimation(name, animation.folder),
+      ),
+      ...Object.entries(Images).map(([name, image]) =>
+        this.assets.loadImageFolder(name, image.folder),
+      ),
+    ]);
     await Promise.all([
       ...NightOneLocations.map(({ id, src }) => this.assets.loadImage(id, src)),
       this.assets.loadImage(LockedIcon.id, LockedIcon.src),
@@ -90,14 +100,26 @@ export class Game {
   }
 
   private loop(timestamp: number): void {
+    requestAnimationFrame((t) => this.loop(t));
+
+    const limit = this.graphics.frameRate;
+    if (limit > 0) {
+      // Skipped frames leave input untouched so no key press is lost.
+      if (timestamp < this.nextFrameAt - 1) return;
+      const interval = 1000 / limit;
+      this.nextFrameAt += interval;
+      if (this.nextFrameAt < timestamp - interval) this.nextFrameAt = timestamp;
+    } else {
+      this.nextFrameAt = timestamp;
+    }
+
+    // Capped so a hidden tab doesn't fast-forward the game on return.
     const deltaTime =
-      this.lastTime === null ? 0 : (timestamp - this.lastTime) / 1000;
+      this.lastTime === null ? 0 : Math.min((timestamp - this.lastTime) / 1000, MAX_DELTA);
     this.lastTime = timestamp;
 
     this.stateMachine.update(deltaTime);
     this.stateMachine.render();
     this.input.endFrame();
-
-    requestAnimationFrame((t) => this.loop(t));
   }
 }

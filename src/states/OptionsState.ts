@@ -4,6 +4,7 @@ import { AudioChannel } from "../engine/AudioManager";
 import type { VolumeChannel } from "../engine/AudioManager";
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
+import { FRAME_RATES, RESOLUTION_SCALES } from "../engine/GraphicsSettings";
 import type { Renderer } from "../engine/Renderer";
 import { Button } from "../ui/button";
 import { createBackButton } from "../ui/backButton";
@@ -17,6 +18,29 @@ const CHANNELS: { channel: VolumeChannel; label: string }[] = [
   { channel: AudioChannel.SFX, label: Text.options.sfx },
   { channel: AudioChannel.Voice, label: Text.options.voice },
   { channel: AudioChannel.UI, label: Text.options.ui },
+];
+
+interface GraphicsRow {
+  label: string;
+  // Display text of every choice, lowest quality first.
+  choices: readonly string[];
+  current: (context: GameContext) => number;
+  choose: (context: GameContext, index: number) => void;
+}
+
+const GRAPHICS_ROWS: GraphicsRow[] = [
+  {
+    label: Text.options.frameRate,
+    choices: FRAME_RATES.map((rate) => (rate === 0 ? Text.options.unlimited : `${rate} ${Text.options.fps}`)),
+    current: ({ graphics }) => FRAME_RATES.indexOf(graphics.frameRate),
+    choose: ({ graphics }, index) => graphics.setFrameRate(FRAME_RATES[index]),
+  },
+  {
+    label: Text.options.resolution,
+    choices: RESOLUTION_SCALES.map((scale) => `${Math.round(scale * 100)}%`),
+    current: ({ graphics }) => RESOLUTION_SCALES.indexOf(graphics.resolution),
+    choose: ({ graphics }, index) => graphics.setResolution(RESOLUTION_SCALES[index]),
+  },
 ];
 
 const TABS = [
@@ -52,11 +76,19 @@ function measure(
   );
 }
 
+// Set when options are shown over a paused game instead of as their own screen.
+export interface OptionsOverlay {
+  onResume: () => void;
+  onQuit: () => void;
+}
+
 export class OptionsState implements GameState {
   private activeTab: Tab = Text.options.sound;
   private tabs: { tab: Tab; button: Button }[] = [];
   private soundButtons: Button[] = [];
+  private graphicsButtons: Button[] = [];
   private backButton!: Button;
+  private quitButton: Button | null = null;
   private layout!: {
     width: number;
     height: number;
@@ -66,10 +98,15 @@ export class OptionsState implements GameState {
     labelX: number;
     valueX: number;
     rowYs: number[];
+    graphicsLabelX: number;
+    graphicsValueX: number;
     placeholderY: number;
   };
 
-  constructor(private context: GameContext) {
+  constructor(
+    private context: GameContext,
+    private overlay?: OptionsOverlay,
+  ) {
     this.updateLayout();
   }
 
@@ -96,14 +133,22 @@ export class OptionsState implements GameState {
         button.update(renderer, input, audio);
       }
     }
+    if (this.activeTab === Text.options.graphics) {
+      for (const button of this.graphicsButtons) {
+        button.update(renderer, input, audio);
+      }
+    }
     this.backButton.update(renderer, input, audio);
+    this.quitButton?.update(renderer, input, audio);
   }
 
   render(): void {
     const { renderer, audio } = this.context;
-    const { titleFont, bodyFont, titleY, labelX, valueX, rowYs, placeholderY } =
-      this.layout;
-    renderer.clear();
+    const {
+      titleFont, bodyFont, titleY, labelX, valueX, rowYs, placeholderY, graphicsLabelX, graphicsValueX,
+    } = this.layout;
+    if (this.overlay) renderer.fillRectangle(0, 0, renderer.width, renderer.height, "#000000", 0.85);
+    else renderer.clear();
     renderer.drawText(Text.menu.ui.options, renderer.width / 2, titleY, {
       align: "center",
       font: titleFont,
@@ -125,6 +170,17 @@ export class OptionsState implements GameState {
       for (const button of this.soundButtons) {
         button.render(renderer);
       }
+    } else if (this.activeTab === Text.options.graphics) {
+      GRAPHICS_ROWS.forEach((row, index) => {
+        renderer.drawText(row.label, graphicsLabelX, rowYs[index], { font: bodyFont });
+        renderer.drawText(row.choices[row.current(this.context)], graphicsValueX, rowYs[index], {
+          align: "center",
+          font: bodyFont,
+        });
+      });
+      for (const button of this.graphicsButtons) {
+        button.render(renderer);
+      }
     } else {
       renderer.drawText(
         Text.menu.ui.comingSoon,
@@ -134,6 +190,7 @@ export class OptionsState implements GameState {
       );
     }
     this.backButton.render(renderer);
+    this.quitButton?.render(renderer);
   }
 
   private updateLayout(): void {
@@ -154,6 +211,8 @@ export class OptionsState implements GameState {
     let tabs!: TextBounds[];
     let labelWidth = 0;
     let valueWidth = 0;
+    let graphicsLabelWidth = 0;
+    let graphicsValueWidth = 0;
     let tabHeight = 0;
     let rowHeight = 0;
     let backHeight = 0;
@@ -173,6 +232,7 @@ export class OptionsState implements GameState {
           "-",
           "+",
           Text.menu.ui.back,
+          Text.menu.ui.backToMenu,
           Text.menu.ui.comingSoon,
         ],
         bodyFont,
@@ -184,6 +244,8 @@ export class OptionsState implements GameState {
         bodyFont,
       ).width;
       valueWidth = measure(renderer, ["100%"], bodyFont).width;
+      graphicsLabelWidth = measure(renderer, GRAPHICS_ROWS.map(({ label }) => label), bodyFont).width;
+      graphicsValueWidth = measure(renderer, GRAPHICS_ROWS.flatMap(({ choices }) => choices), bodyFont).width;
       tabHeight = Math.max(
         50 * scale,
         ...tabs.map((tab) => tab.ascent + tab.descent),
@@ -199,7 +261,9 @@ export class OptionsState implements GameState {
       );
       const soundWidth =
         labelWidth + 32 * scale + 80 * scale + valueWidth + 32 * scale + 80 * scale;
-      const contentWidth = Math.max(title.width, tabsWidth, soundWidth, body.width);
+      const graphicsWidth =
+        graphicsLabelWidth + 32 * scale + 80 * scale + graphicsValueWidth + 32 * scale + 80 * scale;
+      const contentWidth = Math.max(title.width, tabsWidth, soundWidth, graphicsWidth, body.width);
       const fit = Math.min(
         1,
         (renderer.width - 48) / contentWidth,
@@ -257,7 +321,38 @@ export class OptionsState implements GameState {
         centerY: rowsTop + (index + 0.5) * rowHeight,
       }),
     ]);
+    const graphicsWidth =
+      graphicsLabelWidth + 32 * scale + 80 * scale + graphicsValueWidth + 32 * scale + 80 * scale;
+    const graphicsLabelX = (renderer.width - graphicsWidth) / 2;
+    const previousX = graphicsLabelX + graphicsLabelWidth + 32 * scale + 40 * scale;
+    const graphicsValueX = previousX + 40 * scale + graphicsValueWidth / 2;
+    const nextX = graphicsValueX + graphicsValueWidth / 2 + 32 * scale + 40 * scale;
+    this.graphicsButtons = GRAPHICS_ROWS.flatMap((row, index) => {
+      const step = (direction: number) => {
+        const last = row.choices.length - 1;
+        row.choose(this.context, Math.max(0, Math.min(last, row.current(this.context) + direction)));
+      };
+      const hit = { width: 80 * scale, height: rowHeight, centerY: rowsTop + (index + 0.5) * rowHeight };
+      return [
+        new Button("<", previousX, rowYs[index], bodyFont, () => step(-1), hit),
+        new Button(">", nextX, rowYs[index], bodyFont, () => step(1), hit),
+      ];
+    });
     this.backButton = createBackButton(() => this.back());
+    this.quitButton = this.overlay
+      ? new Button(
+          Text.menu.ui.backToMenu,
+          renderer.width / 2,
+          centeredBaseline(rowsTop + CHANNELS.length * rowHeight + 20 * scale, backHeight, body),
+          bodyFont,
+          this.overlay.onQuit,
+          {
+            width: body.width + 24 * scale,
+            height: backHeight,
+            centerY: rowsTop + CHANNELS.length * rowHeight + 20 * scale + backHeight / 2,
+          },
+        )
+      : null;
     this.layout = {
       width: renderer.width,
       height: renderer.height,
@@ -267,6 +362,8 @@ export class OptionsState implements GameState {
       labelX,
       valueX,
       rowYs,
+      graphicsLabelX,
+      graphicsValueX,
       placeholderY: centeredBaseline(rowsTop, CHANNELS.length * rowHeight, body),
     };
   }
@@ -278,6 +375,10 @@ export class OptionsState implements GameState {
   }
 
   private back(): void {
+    if (this.overlay) {
+      this.overlay.onResume();
+      return;
+    }
     this.context.changeState(new MenuState(this.context));
   }
 }

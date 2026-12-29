@@ -55,9 +55,16 @@ class LayoutEditor {
   private active = new Set<string>();
   private undoStack: Change[] = [];
   private redoStack: Change[] = [];
+  private layoutVersion = 0;
 
   constructor() {
     window.addEventListener("keydown", (event) => this.onKeyDown(event));
+  }
+
+  // Changes whenever any element is moved, resized, deleted or restored, so
+  // callers can cache anything derived from the layout.
+  get version(): number {
+    return this.layoutVersion;
   }
 
   enable(): void {
@@ -212,6 +219,7 @@ class LayoutEditor {
     const item = drag && this.items.get(drag.id);
     if (!drag || !item) return;
     const { rect, aspect } = item;
+    this.layoutVersion++;
     if (drag.mode === "move") {
       rect.x = Math.round(x - drag.dx);
       rect.y = Math.round(y - drag.dy);
@@ -263,6 +271,7 @@ class LayoutEditor {
   }
 
   private persist(): void {
+    this.layoutVersion++;
     this.saved = { ...this.saved, ...this.snapshot() };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(this.saved));
   }

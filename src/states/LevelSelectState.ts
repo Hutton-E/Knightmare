@@ -4,6 +4,7 @@ import { Sounds } from "../assets/audio";
 import { NightOneLocations, LockedIcon } from "../assets/locations";
 import { Animation, RandomBlipEffect, ScanlineEffect } from "../engine/Animation";
 import { CameraPan } from "../engine/CameraPan";
+import { PrescaledCache } from "../engine/PrescaledCache";
 import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import { Button } from "../ui/button";
@@ -16,6 +17,7 @@ import { SeamannOfficeState } from "./SeamannOfficeState";
 const NIGHT_COUNT = 5;
 const COLUMN_COUNT = 4;
 const SELECTED_COLOR = "#FFD700";
+const TITLE_FONT = `32px ${Fonts.fnaf.family}`;
 
 export class LevelSelectState implements GameState {
   private activeNight = 0;
@@ -30,6 +32,7 @@ export class LevelSelectState implements GameState {
     blips: RandomBlipEffect;
     scanline: ScanlineEffect;
   }[];
+  private prescaled: PrescaledCache;
   private columnWidth: number;
   private columnTop = 130;
   private columnHeight = 475;
@@ -38,7 +41,8 @@ export class LevelSelectState implements GameState {
 
   constructor(private context: GameContext) {
     const { renderer } = context;
-    const font = `32px ${Fonts.fnaf.family}`;
+    this.prescaled = new PrescaledCache(renderer);
+    const font = TITLE_FONT;
     const arrowOffset = 130;
     const arrowHitSize = { width: 60, height: 55 };
     this.prevNightButton = new Button(
@@ -119,18 +123,14 @@ export class LevelSelectState implements GameState {
       return;
     }
 
-    for (const effect of this.columnEffects) {
+    // Locked columns are static, so only unlocked ones are animated.
+    this.columnEffects.forEach((effect, index) => {
+      if (this.isLocked(index)) return;
       effect.staticAnimation.update(dt);
       effect.blips.update(dt);
       effect.scanline.update(dt);
-    }
-    if (this.activeNight === 0) {
-      this.nightOneCameras.forEach((camera, index) => {
-        if (this.context.levelProgress.isUnlocked(NightOneLocations[index].id)) {
-          camera.update(dt);
-        }
-      });
-    }
+      this.nightOneCameras[index].update(dt);
+    });
 
     const { renderer, input, audio } = this.context;
     if (this.activeNight > 0) {
@@ -154,7 +154,7 @@ export class LevelSelectState implements GameState {
       `${Text.levelSelect.night} ${this.activeNight + 1}`,
       renderer.width / 2,
       75,
-      { align: "center", font: `32px ${Fonts.fnaf.family}`, color: SELECTED_COLOR },
+      { align: "center", font: TITLE_FONT, color: SELECTED_COLOR },
     );
     if (this.activeNight > 0) {
       this.prevNightButton.render(renderer);
@@ -166,7 +166,9 @@ export class LevelSelectState implements GameState {
       const x = this.sideMargin + index * (this.columnWidth + this.columnGap);
       const effect = this.columnEffects[index];
       const locked = this.isLocked(index);
-      if (this.activeNight === 0) {
+      if (locked) {
+        this.renderLocked(index, x);
+      } else {
         this.nightOneCameras[index].render(
           renderer,
           x,
@@ -174,41 +176,9 @@ export class LevelSelectState implements GameState {
           this.columnWidth,
           this.columnHeight,
         );
-      }
-      if (locked) {
-        const lockedIcon = this.context.assets.getImage(LockedIcon.id);
-        renderer.fillRectangle(
-          x, this.columnTop, this.columnWidth, this.columnHeight, "black", 0.8,
-        );
-        const width = this.columnWidth * 0.5;
-        const size = width * lockedIcon.height / lockedIcon.width;
-        renderer.draw(
-          lockedIcon,
-          x + (this.columnWidth - width) / 2,
-          this.columnTop + (this.columnHeight - size) / 2,
-          width,
-          size,
-        );
-      } else {
-        renderer.draw(
-          effect.staticAnimation.getFrame(),
-          x,
-          this.columnTop,
-          this.columnWidth,
-          this.columnHeight,
-          Animations.menuStatic.opacity,
-        );
+        this.renderOverlay(effect.staticAnimation.getFrame(), x, Animations.menuStatic.opacity);
         const blip = effect.blips.getFrame();
-        if (blip) {
-          renderer.draw(
-            blip,
-            x,
-            this.columnTop,
-            this.columnWidth,
-            this.columnHeight,
-            Animations.menuBlips.opacity,
-          );
-        }
+        if (blip) this.renderOverlay(blip, x, Animations.menuBlips.opacity);
         effect.scanline.render(renderer, x, this.columnTop, this.columnWidth);
       }
       const color =
@@ -216,21 +186,65 @@ export class LevelSelectState implements GameState {
         this.selectedColumns[this.activeNight] === index ? SELECTED_COLOR : "white";
       if (this.activeNight === 0) {
         const label = NightOneLocations[index].name;
-        const font = `32px ${Fonts.fnaf.family}`;
-        const labelAscent = renderer.measureText(label, font).actualBoundingBoxAscent;
+        const labelAscent = renderer.measureText(label, TITLE_FONT).actualBoundingBoxAscent;
         renderer.drawText(
           label,
           x + this.columnWidth / 2,
           this.columnTop + this.columnHeight + 12 + labelAscent,
           {
             align: "center",
-            font,
+            font: TITLE_FONT,
             color,
           },
         );
       }
     });
     this.backButton.render(renderer);
+  }
+
+  // A full-frame effect stretched over a column, scaled to the column once.
+  private renderOverlay(image: HTMLImageElement, x: number, opacity: number): void {
+    const frame = this.prescaled.get(image, this.columnWidth, this.columnHeight, (ctx, w, h) => {
+      ctx.drawImage(image, 0, 0, w, h);
+    });
+    this.context.renderer.draw(frame, x, this.columnTop, this.columnWidth, this.columnHeight, opacity);
+  }
+
+  // A locked column never changes, so its feed, dimming and lock icon are
+  // painted once and drawn as one image.
+  private renderLocked(index: number, x: number): void {
+    const { renderer, assets } = this.context;
+    const { columnWidth, columnHeight, columnTop } = this;
+    if (this.activeNight !== 0) {
+      renderer.fillRectangle(x, columnTop, columnWidth, columnHeight, "black", 0.8);
+      this.drawLockIcon(x, columnTop);
+      return;
+    }
+    const camera = this.nightOneCameras[index];
+    const tile = this.prescaled.get(camera, columnWidth, columnHeight, (ctx, w, h) => {
+      const region = camera.region(w, h);
+      ctx.drawImage(camera.image, region.x, region.y, region.w, region.h, 0, 0, w, h);
+      ctx.fillStyle = "rgba(0, 0, 0, 0.8)";
+      ctx.fillRect(0, 0, w, h);
+      const icon = assets.getImage(LockedIcon.id);
+      const iconWidth = w * 0.5;
+      const iconHeight = iconWidth * icon.height / icon.width;
+      ctx.drawImage(icon, (w - iconWidth) / 2, (h - iconHeight) / 2, iconWidth, iconHeight);
+    });
+    renderer.draw(tile, x, columnTop, columnWidth, columnHeight);
+  }
+
+  private drawLockIcon(x: number, y: number): void {
+    const icon = this.context.assets.getImage(LockedIcon.id);
+    const width = this.columnWidth * 0.5;
+    const size = width * icon.height / icon.width;
+    this.context.renderer.draw(
+      icon,
+      x + (this.columnWidth - width) / 2,
+      y + (this.columnHeight - size) / 2,
+      width,
+      size,
+    );
   }
 
   private isLocked(index: number): boolean {

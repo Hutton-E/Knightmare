@@ -3,17 +3,33 @@ import type { KnightGraph } from "./knightGraph";
 export interface KnightConfig {
   // 0-20. Each move opportunity succeeds with probability level / 20.
   aiLevel: number;
-  // Seconds between move opportunities.
+  // Seconds between move opportunities at full sanity.
   moveInterval: number;
+  // Fraction of moveInterval left at zero sanity (lower is faster).
+  fearfulIntervalFactor: number;
+  // At zero sanity each interval varies by up to +/- this fraction.
+  intervalJitter: number;
+  // Chance, at zero sanity, of an immediate extra move opportunity after a move.
+  lungeChance: number;
   // Seconds the knight waits at a doorway before entering the office, at
   // level 10. Higher effective levels wait less, lower levels wait more.
   attackDelay: number;
-  // Multiplies move chance and the doorway countdown while a camera is on the knight.
+  // Multiplies move chance and the doorway countdown while a camera is on the
+  // knight. watchedFactor applies at full sanity; fearfulWatchedFactor at zero
+  // (closer to 1 means the camera does less).
   watchedFactor: number;
-  // Weight multiplier for stepping toward the office; 1 means no bias.
+  fearfulWatchedFactor: number;
+  // Weight multiplier for stepping toward the office (1 means no bias), at full
+  // and zero sanity.
+  calmApproachBias: number;
   approachBias: number;
-  // Weight multiplier for stepping straight back to the previous node.
+  // Weight multiplier for stepping straight back to the previous node, at full
+  // and zero sanity.
+  calmBacktrackFactor: number;
   backtrackFactor: number;
+  // Chance that a step into the closer range (see closerWithin) goes ahead at
+  // full sanity. It rises to 1 as sanity drops; a failed step wastes the move.
+  minNerve: number;
   // Seconds unseen that add +1 to the effective level.
   unseenStep: number;
   maxUnseenBonus: number;
@@ -25,11 +41,18 @@ export interface KnightConfig {
 
 export const DefaultKnightConfig: KnightConfig = {
   aiLevel: 6,
-  moveInterval: 5,
+  moveInterval: 6,
+  fearfulIntervalFactor: 0.4,
+  intervalJitter: 0.5,
+  lungeChance: 0.35,
   attackDelay: 8,
   watchedFactor: 0.5,
-  approachBias: 3,
-  backtrackFactor: 0.3,
+  fearfulWatchedFactor: 0.9,
+  calmApproachBias: 1.5,
+  approachBias: 5,
+  calmBacktrackFactor: 0.8,
+  backtrackFactor: 0.2,
+  minNerve: 0.4,
   unseenStep: 15,
   maxUnseenBonus: 4,
   maxSanityBonus: 4,
@@ -82,6 +105,7 @@ export class KnightAI {
   private adjacency = new Map<string, string[]>();
   private distances = new Map<string, number>();
   private available: Set<string> | null = null;
+  private availableSource: Iterable<string> | null = null;
   private listeners: Array<(event: KnightEvent) => void> = [];
   private random: () => number;
   private currentSeed = 0;
@@ -89,6 +113,8 @@ export class KnightAI {
   private previousNode: string | null = null;
   private currentPhase: KnightPhase = "roaming";
   private moveClock = 0;
+  // -1 to 1; scales how far the current interval strays from its average.
+  private jitter = 0;
   private attackClock = 0;
   private unseenSeconds = 0;
   private observed = false;
@@ -150,7 +176,28 @@ export class KnightAI {
   }
 
   isAtDoorway(): boolean {
-    return this.neighbors(this.currentNode).includes(this.graph.office);
+    return this.adjacency.get(this.currentNode)?.includes(this.graph.office) ?? false;
+  }
+
+  // 0 (calm) to 1 (terrified): how little sanity is left. Drives how fast,
+  // erratic, resilient to cameras and bold the knight is.
+  fear(): number {
+    return 1 - Math.min(1, Math.max(0, this.director.sanity));
+  }
+
+  private lerpByFear(calm: number, afraid: number): number {
+    return calm + (afraid - calm) * this.fear();
+  }
+
+  // Seconds until the next move opportunity: shorter and more erratic with fear.
+  moveInterval(): number {
+    const { moveInterval, fearfulIntervalFactor, intervalJitter } = this.config;
+    const base = moveInterval * this.lerpByFear(1, fearfulIntervalFactor);
+    return Math.max(0.5, base * (1 + this.jitter * intervalJitter * this.fear()));
+  }
+
+  watchedFactor(): number {
+    return this.lerpByFear(this.config.watchedFactor, this.config.fearfulWatchedFactor);
   }
 
   // The level actually rolled against, after the director's adjustments.
@@ -165,13 +212,13 @@ export class KnightAI {
   }
 
   moveChance(): number {
-    const factor = this.observed ? this.config.watchedFactor : 1;
+    const factor = this.observed ? this.watchedFactor() : 1;
     return (this.effectiveLevel() / MAX_LEVEL) * factor;
   }
 
   // 0-1 progress to the next move opportunity.
   moveProgress(): number {
-    return this.moveClock / this.config.moveInterval;
+    return this.moveClock / this.moveInterval();
   }
 
   // Seconds the knight waits at a doorway before attacking.
@@ -195,6 +242,9 @@ export class KnightAI {
   // Limits the knight to these nodes (e.g. camera buttons that are not deleted
   // from the layout). null allows every node in the graph.
   setAvailable(nodes: Iterable<string> | null): void {
+    // Callers pass the same collection every frame until the layout changes.
+    if (nodes === this.availableSource) return;
+    this.availableSource = nodes;
     const next = nodes && new Set(nodes);
     const same = next === this.available
       || (next !== null && this.available !== null
@@ -219,6 +269,7 @@ export class KnightAI {
     this.previousNode = null;
     this.currentPhase = "roaming";
     this.moveClock = 0;
+    this.jitter = 0;
     this.attackClock = 0;
     this.unseenSeconds = 0;
     this.observed = false;
@@ -235,14 +286,19 @@ export class KnightAI {
     // A knight at a doorway stops wandering and counts down to the attack.
     if (this.isAtDoorway()) {
       this.moveClock = 0;
-      this.attackClock += dt * (observed ? this.config.watchedFactor : 1);
+      this.attackClock += dt * (observed ? this.watchedFactor() : 1);
     } else {
       this.attackClock = 0;
       this.moveClock += dt;
       let moves = 0;
-      while (this.moveClock >= this.config.moveInterval && moves++ < MAX_MOVES_PER_TICK) {
-        this.moveClock -= this.config.moveInterval;
-        if (this.random() < this.moveChance() && this.move()) break;
+      while (this.moveClock >= this.moveInterval() && moves++ < MAX_MOVES_PER_TICK) {
+        this.moveClock -= this.moveInterval();
+        this.jitter = this.random() * 2 - 1;
+        if (this.random() < this.moveChance() && this.move()) {
+          // A frightened knight sometimes follows up straight away.
+          if (this.random() < this.config.lungeChance * this.fear()) this.moveClock = this.moveInterval();
+          break;
+        }
       }
     }
     if (this.isAtDoorway() && this.attackClock >= this.attackWait()) {
@@ -256,7 +312,7 @@ export class KnightAI {
     return this.currentPhase === "roaming" && this.move();
   }
 
-  // Sends the knight back to its spawn (the door or light stand-in). After an
+  // Sends the knight back to a spawn point (the door or light stand-in). After an
   // attack it restarts the whole run instead.
   repel(): void {
     const from = this.currentNode;
@@ -276,6 +332,10 @@ export class KnightAI {
   private move(): boolean {
     const next = this.pickNext();
     if (!next) return false;
+    if (this.distance(next) < this.distance() && this.distance(next) <= this.config.closerWithin) {
+      // Closing in on the player takes nerve, which comes from fear.
+      if (this.random() >= this.lerpByFear(this.config.minNerve, 1)) return false;
+    }
     const from = this.currentNode;
     this.previousNode = from;
     this.currentNode = next;
@@ -286,15 +346,17 @@ export class KnightAI {
     return true;
   }
 
-  // Weighted toward the office, and unlikely to step straight back.
+  // Weighted toward the office (more so with fear), and unlikely to step straight back.
   private pickNext(): string | null {
     const here = this.distance();
     const candidates = this.neighbors(this.currentNode).filter((node) => node !== this.graph.office);
     if (candidates.length === 0) return null;
+    const approach = this.lerpByFear(this.config.calmApproachBias, this.config.approachBias);
+    const backtrack = this.lerpByFear(this.config.calmBacktrackFactor, this.config.backtrackFactor);
     const weights = candidates.map((node) => {
       let weight = 1;
-      if (this.distance(node) < here) weight *= this.config.approachBias;
-      if (node === this.previousNode) weight *= this.config.backtrackFactor;
+      if (this.distance(node) < here) weight *= approach;
+      if (node === this.previousNode) weight *= backtrack;
       return weight;
     });
     let roll = this.random() * weights.reduce((sum, weight) => sum + weight, 0);
@@ -305,10 +367,11 @@ export class KnightAI {
     return candidates[candidates.length - 1];
   }
 
-  // The configured start, or the farthest reachable node if the start is unavailable.
+  // A random reachable spawn point, or the farthest reachable node if none is available.
   private spawnNode(): string {
-    if (this.isAvailable(this.graph.start)) return this.graph.start;
-    let best = this.graph.start;
+    const spawns = this.graph.spawns.filter((node) => this.isAvailable(node) && this.distances.has(node));
+    if (spawns.length > 0) return spawns[Math.floor(this.random() * spawns.length)];
+    let best = this.graph.spawns[0];
     let bestDistance = -1;
     for (const [node, distance] of this.distances) {
       if (node !== this.graph.office && distance > bestDistance) {

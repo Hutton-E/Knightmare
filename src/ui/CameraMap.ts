@@ -2,6 +2,7 @@ import type { KnightAI } from "../ai/KnightAI";
 import { Fonts } from "../assets/fonts";
 import { SeamannBottomFloorImage, SeamannTopFloorImage } from "../assets/images";
 import { Animation, StaticFlicker } from "../engine/Animation";
+import { PrescaledCache } from "../engine/PrescaledCache";
 import { Animations, CameraPanTuning, CameraStatic } from "../assets/animationFrames";
 import type { GameContext } from "../engine/GameContext";
 import { Button } from "./button";
@@ -14,6 +15,7 @@ import { layoutEditor, type LayoutRect } from "./layoutEditor";
 const CROPPED_BOTTOM_ROWS = 2;
 const ACTIVE_COLOR = "#FFD700";
 const TAB_LABELS = ["Floor 1", "Floor 2"];
+const TAB_IDS = TAB_LABELS.map((label) => `tab ${label}`);
 const TAB_DEFAULTS = [
   { x: 800, y: 124, w: 150, h: 44 },
   { x: 970, y: 124, w: 150, h: 44 },
@@ -34,6 +36,10 @@ export class CameraMap {
   private blipPlaying = false;
   private panControls: CameraPanControls;
   private lastSelection: string | null = null;
+  private lastKnightView = "";
+  private prescaled: PrescaledCache;
+  private tabCache: { button: Button; hidden: boolean; x: number; y: number; w: number; h: number }[] = [];
+  private promptCache = { width: -1, size: 0, font: "" };
 
   constructor(
     private context: GameContext,
@@ -50,6 +56,7 @@ export class CameraMap {
       CameraStatic.blip.fps,
       false,
     );
+    this.prescaled = new PrescaledCache(context.renderer);
     this.cameraButtons = new CameraButtons(context);
     this.panControls = new CameraPanControls(context);
     // Floor 1 is the bottom floor, Floor 2 is the top floor.
@@ -72,6 +79,7 @@ export class CameraMap {
     this.floor = 0;
     this.cameraButtons.reset();
     this.lastSelection = null;
+    this.lastKnightView = "";
     this.blipPlaying = false;
     this.panControls.reset();
   }
@@ -100,14 +108,32 @@ export class CameraMap {
       this.lastSelection = selection;
       this.staticFlicker.burst();
       this.panControls.reset();
-      if (selection) {
-        this.blip.reset();
-        this.blipPlaying = true;
+      this.lastKnightView = this.knightViewKey();
+      if (selection) this.playBlip();
+    } else if (selection) {
+      // The knight arriving, leaving or stepping closer on the watched camera
+      // glitches the feed like a camera change does.
+      const knightView = this.knightViewKey();
+      if (knightView !== this.lastKnightView) {
+        this.lastKnightView = knightView;
+        this.staticFlicker.burst();
+        this.playBlip();
       }
     }
     tabs.forEach(({ button, hidden }) => {
       if (!hidden) button.update(renderer, input, audio);
     });
+  }
+
+  private playBlip(): void {
+    this.blip.reset();
+    this.blipPlaying = true;
+  }
+
+  // Identifies what the selected camera shows of the knight: nothing, or his nth appearance.
+  private knightViewKey(): string {
+    const here = this.knight.node === this.cameraButtons.selectedNode();
+    return here ? `knight:${this.knight.visitCount()}` : "empty";
   }
 
   render(): void {
@@ -123,31 +149,21 @@ export class CameraMap {
         this.drawCover(view, viewport, 1, this.panControls.getPosition(), CameraPanTuning.feedZoom);
       }
       if (this.cameraButtons.isSelected()) {
-        this.drawCover(
-          this.staticAnimation.getFrame(),
-          viewport,
-          this.staticFlicker.getOpacity(),
-        );
+        this.drawOverlay(this.staticAnimation.getFrame(), viewport, this.staticFlicker.getOpacity());
       }
       if (knightHere && !knightView) this.drawKnightPlaceholder(viewport);
       if (this.blipPlaying) {
-        this.drawCover(this.blip.getFrame(), viewport, CameraStatic.blip.opacity);
+        this.drawOverlay(this.blip.getFrame(), viewport, CameraStatic.blip.opacity);
       }
       renderer.drawRectangle(viewport.x, viewport.y, viewport.w, viewport.h, "white");
     }
     const rect = this.mapRect();
     if (!rect.hidden) {
-      renderer.drawImageRegion(
-        image,
-        0,
-        0,
-        image.width,
-        this.sourceHeight(image),
-        rect.x,
-        rect.y,
-        rect.w,
-        rect.h,
-      );
+      const sourceHeight = this.sourceHeight(image);
+      const map = this.prescaled.get(image, rect.w, rect.h, (ctx, w, h) => {
+        ctx.drawImage(image, 0, 0, image.width, sourceHeight, 0, 0, w, h);
+      });
+      renderer.draw(map, rect.x, rect.y, rect.w, rect.h);
     }
     this.tabs().forEach(({ button, hidden }, index) => {
       if (!hidden) button.render(renderer, index === this.floor ? ACTIVE_COLOR : "white");
@@ -171,13 +187,29 @@ export class CameraMap {
   // Centred in the viewport; shrinks if the viewport is too narrow for it.
   private drawPrompt(rect: LayoutRect): void {
     const { renderer } = this.context;
-    const family = Fonts.fnaf.family;
-    const width = renderer.measureText(PROMPT_TEXT, `${PROMPT_FONT_SIZE}px ${family}`).width;
-    const size = Math.floor(Math.min(PROMPT_FONT_SIZE, (PROMPT_FONT_SIZE * rect.w * PROMPT_MAX_WIDTH) / width));
+    if (this.promptCache.width !== rect.w) {
+      const family = Fonts.fnaf.family;
+      const width = renderer.measureText(PROMPT_TEXT, `${PROMPT_FONT_SIZE}px ${family}`).width;
+      const size = Math.floor(Math.min(PROMPT_FONT_SIZE, (PROMPT_FONT_SIZE * rect.w * PROMPT_MAX_WIDTH) / width));
+      this.promptCache = { width: rect.w, size, font: `${size}px ${family}` };
+    }
+    const { size, font } = this.promptCache;
     renderer.drawText(PROMPT_TEXT, rect.x + rect.w / 2, rect.y + rect.h / 2 + size * 0.35, {
       align: "center",
-      font: `${size}px ${family}`,
+      font,
     });
+  }
+
+  // A full-frame effect (static, blip) stretched over the viewport. It is
+  // scaled to the viewport once and then drawn 1:1.
+  private drawOverlay(image: HTMLImageElement, rect: LayoutRect, opacity: number): void {
+    const frame = this.prescaled.get(image, rect.w, rect.h, (ctx, w, h) => {
+      const scale = Math.max(w / image.width, h / image.height);
+      const sw = w / scale;
+      const sh = h / scale;
+      ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, 0, 0, w, h);
+    });
+    this.context.renderer.draw(frame, rect.x, rect.y, rect.w, rect.h, opacity);
   }
 
   // Fills the viewport without distorting the image, cropping any overflow.
@@ -220,9 +252,16 @@ export class CameraMap {
   }
 
   // Tab text size follows the box height, so resizing the box resizes the text.
+  // Layout rects are read every frame to keep them registered with the editor;
+  // a tab's button is only rebuilt when its rect changes.
   private tabs() {
-    return TAB_LABELS.map((label, index) => {
-      const rect = layoutEditor.rect(`tab ${label}`, TAB_DEFAULTS[index]);
+    TAB_LABELS.forEach((label, index) => {
+      const rect = layoutEditor.rect(TAB_IDS[index], TAB_DEFAULTS[index]);
+      const cached = this.tabCache[index];
+      if (cached && cached.x === rect.x && cached.y === rect.y && cached.w === rect.w && cached.h === rect.h) {
+        cached.hidden = !!rect.hidden;
+        return;
+      }
       const fontSize = Math.round(rect.h * 0.55);
       const centerY = rect.y + rect.h / 2;
       const button = new Button(
@@ -233,7 +272,8 @@ export class CameraMap {
         () => { this.floor = index; },
         { width: rect.w, height: rect.h, centerY },
       );
-      return { button, hidden: rect.hidden };
+      this.tabCache[index] = { button, hidden: !!rect.hidden, x: rect.x, y: rect.y, w: rect.w, h: rect.h };
     });
+    return this.tabCache;
   }
 }

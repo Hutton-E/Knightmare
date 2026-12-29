@@ -113,7 +113,7 @@ export class KnightDebug {
     const clock = this.paused ? "PAUSED" : this.fast ? `x${FAST_SPEED}` : "x1";
     const lines = [
       `KNIGHT ${knight.node} (visit ${knight.visitCount()}) | dist ${Number.isFinite(distance) ? distance : "unreachable"} (${knight.stage()}) | ${state}`,
-      `AI ${knight.aiLevel} -> eff ${knight.effectiveLevel()} | move chance ${percent(knight.moveChance())} | next roll ${percent(knight.moveProgress())} | unseen ${Math.floor(knight.unseen())}s | ${clock} | seed ${knight.seed}`,
+      `AI ${knight.aiLevel} -> eff ${knight.effectiveLevel()} | fear ${percent(knight.fear())} | move chance ${percent(knight.moveChance())} every ${knight.moveInterval().toFixed(1)}s | next roll ${percent(knight.moveProgress())} | unseen ${Math.floor(knight.unseen())}s | ${clock} | seed ${knight.seed}`,
       `sanity ${percent(knight.director.sanity)} power ${percent(knight.director.power)} | path ${knight.history.join(" > ")}`,
       "Up/Down AI level, Left/Right sanity, -/= power, Space pause, F fast, N step, X repel",
     ];

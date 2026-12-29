@@ -46,9 +46,18 @@ function recolor(image: HTMLImageElement, background: number): HTMLCanvasElement
 export class CameraButtons {
   private buttons: CameraButton[];
   private selected: { floor: number; label: string } | null = null;
+  // Derived from selected when it changes, since they are read every frame.
+  private key: string | null = null;
+  private node: string | null = null;
   private hovered: string | null = null;
+  // Built once: ids and default rects would otherwise be rebuilt on every frame.
+  private ids: string[][];
+  private defaults: LayoutRect[];
+  private nodeCache: { version: number; nodes: string[] } | null = null;
 
   constructor(private context: GameContext) {
+    this.defaults = CameraButtonImages.map((_, index) => this.defaultRect(index));
+    this.ids = [0, 1].map((floor) => CameraButtonImages.map(({ label }) => this.rectId(floor, label)));
     this.buttons = CameraButtonImages.map(({ id, label }) => {
       const image = context.assets.getImage(id);
       return {
@@ -60,8 +69,14 @@ export class CameraButtons {
   }
 
   reset(): void {
-    this.selected = null;
+    this.select(null);
     this.hovered = null;
+  }
+
+  private select(selected: { floor: number; label: string } | null): void {
+    this.selected = selected;
+    this.key = selected && `${selected.floor}:${selected.label}`;
+    this.node = selected && cameraNode(selected.floor, selected.label);
   }
 
   isSelected(): boolean {
@@ -70,24 +85,28 @@ export class CameraButtons {
 
   // Changes whenever a different camera is picked, even re-picking on another floor.
   selectionKey(): string | null {
-    return this.selected && `${this.selected.floor}:${this.selected.label}`;
+    return this.key;
   }
 
   selectedNode(): string | null {
-    return this.selected && cameraNode(this.selected.floor, this.selected.label);
+    return this.node;
   }
 
   // Every camera that has a button on some floor (buttons deleted in the
   // layout editor don't count), as knight graph nodes.
+  // The same array is returned until the layout changes.
   visibleNodes(): string[] {
+    const version = layoutEditor.version;
+    if (this.nodeCache?.version === version) return this.nodeCache.nodes;
     const nodes: string[] = [];
     for (const floor of [0, 1]) {
       this.buttons.forEach(({ label }, index) => {
-        if (!layoutEditor.peek(this.rectId(floor, label), this.defaultRect(index)).hidden) {
+        if (!layoutEditor.peek(this.ids[floor][index], this.defaults[index]).hidden) {
           nodes.push(cameraNode(floor, label));
         }
       });
     }
+    this.nodeCache = { version, nodes };
     return nodes;
   }
 
@@ -95,7 +114,7 @@ export class CameraButtons {
   centerOf(floor: number, label: string): { x: number; y: number } | null {
     const index = this.buttons.findIndex((button) => button.label === label);
     if (index < 0) return null;
-    const { x, y, w, h } = this.rect(floor, label, index);
+    const { x, y, w, h } = this.rect(floor, index);
     return { x: x + w / 2, y: y + h / 2 };
   }
 
@@ -118,7 +137,7 @@ export class CameraButtons {
 
   // Registers the floor's buttons with the layout editor; call before editor input.
   register(floor: number): void {
-    this.buttons.forEach(({ label }, index) => this.rect(floor, label, index));
+    this.buttons.forEach((_, index) => this.rect(floor, index));
   }
 
   update(floor: number): void {
@@ -127,13 +146,13 @@ export class CameraButtons {
     const y = input.getMouseY();
     this.hovered = null;
     this.buttons.forEach(({ label }, index) => {
-      const rect = this.rect(floor, label, index);
+      const rect = this.rect(floor, index);
       if (!rect.hidden && x >= rect.x && x < rect.x + rect.w && y >= rect.y && y < rect.y + rect.h) {
         this.hovered = label;
       }
     });
     if (this.hovered && input.wasMouseClicked()) {
-      this.selected = { floor, label: this.hovered };
+      this.select({ floor, label: this.hovered });
       audio.play(Sounds.ui.click);
     }
   }
@@ -141,7 +160,7 @@ export class CameraButtons {
   render(floor: number, knightNode: string | null = null): void {
     const { renderer } = this.context;
     this.buttons.forEach((button, index) => {
-      const { x, y, w, h, hidden } = this.rect(floor, button.label, index);
+      const { x, y, w, h, hidden } = this.rect(floor, index);
       if (hidden) return;
       const hovered = !layoutEditor.isEditing() && button.label === this.hovered;
       const lit = hovered || (this.selected?.floor === floor && button.label === this.selected.label);
@@ -167,7 +186,7 @@ export class CameraButtons {
   }
 
   // Every floor has its own placement for each camera.
-  private rect(floor: number, label: string, index: number): LayoutRect {
-    return layoutEditor.rect(this.rectId(floor, label), this.defaultRect(index), ASPECT);
+  private rect(floor: number, index: number): LayoutRect {
+    return layoutEditor.rect(this.ids[floor][index], this.defaults[index], ASPECT);
   }
 }
