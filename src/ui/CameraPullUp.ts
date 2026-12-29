@@ -3,8 +3,10 @@ import { Sounds } from "../assets/audio";
 import { CameraPullUpImage } from "../assets/images";
 import { Animation } from "../engine/Animation";
 import type { GameContext } from "../engine/GameContext";
+import { layoutEditor, type LayoutRect } from "./layoutEditor";
 
 const BOTTOM_MARGIN = 16;
+const ID = "camera pull-up";
 
 export class CameraPullUp {
   private image: HTMLImageElement;
@@ -45,16 +47,21 @@ export class CameraPullUp {
     return this.phase === "open";
   }
 
+  // Registers the bar with the layout editor; call before editor input.
+  register(): void {
+    this.bounds();
+  }
+
   update(dt: number): void {
     const { input } = this.context;
     const mouseX = input.getMouseX();
     const mouseY = input.getMouseY();
-    const { x, y, width, height } = this.bounds();
+    const { x, y, w: width, h: height, hidden } = this.bounds();
     const inside =
-      mouseX >= x && mouseX < x + width &&
+      !hidden && mouseX >= x && mouseX < x + width &&
       mouseY >= y && mouseY < y + height;
     const enteredDownward =
-      inside && !this.wasInside &&
+      !layoutEditor.isEditing() && inside && !this.wasInside &&
       this.previousMouseY >= 0 && mouseY > this.previousMouseY;
     this.wasInside = inside;
     this.previousMouseY = mouseY;
@@ -88,20 +95,20 @@ export class CameraPullUp {
         ? this.openingAnimation : this.closingAnimation;
       renderer.draw(animation.getFrame(), 0, 0, renderer.width, renderer.height);
     } else {
-      const { x, y, width, height } = this.bounds();
-      renderer.draw(this.image, x, y, width, height);
+      const { x, y, w, h, hidden } = this.bounds();
+      if (!hidden) renderer.draw(this.image, x, y, w, h);
     }
   }
 
-  private bounds() {
+  private bounds(): LayoutRect {
     const { renderer } = this.context;
-    const width = Math.min(this.image.width, renderer.width - 48);
-    const height = width * this.image.height / this.image.width;
-    return {
-      x: (renderer.width - width) / 2,
-      y: renderer.height - BOTTOM_MARGIN - height,
-      width,
-      height,
-    };
+    const w = Math.min(this.image.width, renderer.width - 48);
+    const aspect = this.image.height / this.image.width;
+    const h = w * aspect;
+    return layoutEditor.rect(
+      ID,
+      { x: (renderer.width - w) / 2, y: renderer.height - BOTTOM_MARGIN - h, w, h },
+      aspect,
+    );
   }
 }

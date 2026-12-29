@@ -87,7 +87,8 @@ export class OptionsState implements GameState {
   private tabs: { tab: Tab; button: Button }[] = [];
   private soundButtons: Button[] = [];
   private graphicsButtons: Button[] = [];
-  private backButton!: Button;
+  private backButton: Button | null = null;
+  private resumeButton: Button | null = null;
   private quitButton: Button | null = null;
   private layout!: {
     width: number;
@@ -138,7 +139,8 @@ export class OptionsState implements GameState {
         button.update(renderer, input, audio);
       }
     }
-    this.backButton.update(renderer, input, audio);
+    this.backButton?.update(renderer, input, audio);
+    this.resumeButton?.update(renderer, input, audio);
     this.quitButton?.update(renderer, input, audio);
   }
 
@@ -189,7 +191,8 @@ export class OptionsState implements GameState {
         { align: "center", font: bodyFont },
       );
     }
-    this.backButton.render(renderer);
+    this.backButton?.render(renderer);
+    this.resumeButton?.render(renderer);
     this.quitButton?.render(renderer);
   }
 
@@ -232,6 +235,7 @@ export class OptionsState implements GameState {
           "-",
           "+",
           Text.menu.ui.back,
+          Text.menu.ui.resume,
           Text.menu.ui.backToMenu,
           Text.menu.ui.comingSoon,
         ],
@@ -254,7 +258,7 @@ export class OptionsState implements GameState {
       backHeight = Math.max(60 * scale, body.ascent + body.descent);
       contentHeight =
         title.ascent + title.descent + 20 * scale + tabHeight + 20 * scale +
-        CHANNELS.length * rowHeight + 20 * scale + backHeight;
+        CHANNELS.length * rowHeight + 20 * scale + backHeight * (this.overlay ? 2 : 1);
       const tabsWidth = tabs.reduce(
         (sum, tab) => sum + Math.max(tab.width + 24 * scale, 60 * scale),
         0,
@@ -338,21 +342,24 @@ export class OptionsState implements GameState {
         new Button(">", nextX, rowYs[index], bodyFont, () => step(1), hit),
       ];
     });
-    this.backButton = createBackButton(() => this.back());
-    this.quitButton = this.overlay
-      ? new Button(
-          Text.menu.ui.backToMenu,
-          renderer.width / 2,
-          centeredBaseline(rowsTop + CHANNELS.length * rowHeight + 20 * scale, backHeight, body),
-          bodyFont,
-          this.overlay.onQuit,
-          {
-            width: body.width + 24 * scale,
-            height: backHeight,
-            centerY: rowsTop + CHANNELS.length * rowHeight + 20 * scale + backHeight / 2,
-          },
-        )
-      : null;
+    const buttonsTop = rowsTop + CHANNELS.length * rowHeight + 20 * scale;
+    const menuButton = (label: string, rowTop: number, onClick: () => void) =>
+      new Button(
+        label,
+        renderer.width / 2,
+        centeredBaseline(rowTop, backHeight, body),
+        bodyFont,
+        onClick,
+        { width: body.width + 24 * scale, height: backHeight, centerY: rowTop + backHeight / 2 },
+      );
+    if (this.overlay) {
+      // The paused game's own back button is hidden while this overlay is up.
+      this.backButton = null;
+      this.resumeButton = menuButton(Text.menu.ui.resume, buttonsTop, this.overlay.onResume);
+      this.quitButton = menuButton(Text.menu.ui.backToMenu, buttonsTop + backHeight, this.overlay.onQuit);
+    } else {
+      this.backButton = createBackButton(() => this.back());
+    }
     this.layout = {
       width: renderer.width,
       height: renderer.height,

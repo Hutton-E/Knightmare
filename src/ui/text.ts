@@ -18,6 +18,7 @@ export const Text = {
       quit: "QUIT",
       quitBlocked: "Please close this tab to quit.",
       back: "BACK",
+      resume: "RESUME",
       backToMenu: "BACK TO MENU",
       comingSoon: "COMING SOON",
     },

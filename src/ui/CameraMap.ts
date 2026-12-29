@@ -84,16 +84,20 @@ export class CameraMap {
     this.panControls.reset();
   }
 
-  update(dt: number): void {
-    const { renderer, input, audio } = this.context;
-    layoutEditor.beginFrame();
+  // Registers this view's elements with the layout editor; the owning screen
+  // calls it each frame between layoutEditor.beginFrame() and update().
+  register(): void {
     // Registered first so it sits beneath the map and buttons when dragging.
     this.viewportRect();
     this.mapRect();
-    const tabs = this.tabs();
+    this.tabs();
     this.cameraButtons.register(this.floor);
     this.panControls.register();
-    layoutEditor.update(input);
+  }
+
+  update(dt: number): void {
+    const { renderer, input, audio } = this.context;
+    const tabs = this.tabs();
     this.staticAnimation.update(dt);
     this.staticFlicker.update(dt);
     this.panControls.update(dt);
@@ -171,7 +175,6 @@ export class CameraMap {
     this.cameraButtons.render(this.floor, this.knight.node);
     this.panControls.render();
     this.knightDebug.render(this.floor, (floor, label) => this.cameraButtons.centerOf(floor, label));
-    layoutEditor.render(renderer);
   }
 
   // Stand-in for cameras that have no knight art yet.

@@ -6,9 +6,9 @@ import type { GameContext } from "../engine/GameContext";
 import type { GameState } from "../engine/GameState";
 import { CameraMap } from "../ui/CameraMap";
 import { CameraPullUp } from "../ui/CameraPullUp";
+import { StatusMeters } from "../ui/StatusMeters";
 import { KnightDebug } from "../ui/KnightDebug";
-import { createBackButton } from "../ui/backButton";
-import type { Button } from "../ui/button";
+import { EditableBackButton } from "../ui/backButton";
 import { layoutEditor } from "../ui/layoutEditor";
 import { OptionsState } from "./OptionsState";
 
@@ -19,11 +19,12 @@ const KNIGHT_AI_LEVEL = 6;
 
 export class SeamannOfficeState implements GameState {
   private office: HTMLImageElement;
-  private backButton: Button;
+  private backButton: EditableBackButton;
   private camera: CameraPullUp;
   private cameraMap: CameraMap;
   private knight: KnightAI;
   private knightDebug: KnightDebug;
+  private meters: StatusMeters;
   private options: OptionsState;
   private paused = false;
   private pan = 0.5;
@@ -33,13 +34,14 @@ export class SeamannOfficeState implements GameState {
     back: () => void,
   ) {
     this.office = context.assets.getImage(SeamannOfficeImage.id);
-    this.backButton = createBackButton(() => this.pause());
+    this.backButton = new EditableBackButton(() => this.pause());
     this.options = new OptionsState(context, {
       onResume: () => this.resume(),
       onQuit: () => back(),
     });
     this.camera = new CameraPullUp(context);
     this.knight = new KnightAI(SeamannGraph, { aiLevel: KNIGHT_AI_LEVEL });
+    this.meters = new StatusMeters(context, this.knight.director);
     this.knightDebug = new KnightDebug(context, this.knight, SeamannGraph);
     this.cameraMap = new CameraMap(context, this.knight, this.knightDebug);
   }
@@ -70,6 +72,7 @@ export class SeamannOfficeState implements GameState {
       return;
     }
 
+    this.updateEditor();
     this.knight.setAvailable(this.cameraMap.visibleNodes());
     this.knightDebug.update();
     const watching = this.camera.isOpen() && this.cameraMap.selectedNode() === this.knight.node;
@@ -81,7 +84,7 @@ export class SeamannOfficeState implements GameState {
     }
 
     this.camera.update(dt);
-    if (!this.camera.isActive()) {
+    if (!this.camera.isActive() && !layoutEditor.isEditing()) {
       const mouseX = input.getMouseX();
       if (mouseX >= 0) {
         const target = Math.min(mouseX / renderer.width, 1);
@@ -93,7 +96,7 @@ export class SeamannOfficeState implements GameState {
       this.cameraMap.update(dt);
     }
 
-    this.backButton.update(renderer, input, audio);
+    if (!layoutEditor.isEditing()) this.backButton.update(renderer, input, audio);
   }
 
   render(): void {
@@ -120,6 +123,7 @@ export class SeamannOfficeState implements GameState {
       this.cameraMap.render();
     }
 
+    if (!this.camera.isOpen()) this.meters.render();
     this.camera.render();
     if (this.knight.phase === "attacked" && !layoutEditor.isEditing()) this.renderAttack();
     if (this.paused) {
@@ -127,6 +131,19 @@ export class SeamannOfficeState implements GameState {
       return;
     }
     this.backButton.render(renderer);
+    layoutEditor.render(renderer);
+  }
+
+  // Every office element is registered each frame so the layout editor can
+  // move it. The meters are office-only; the camera view's elements show
+  // only while the camera is up.
+  private updateEditor(): void {
+    layoutEditor.beginFrame();
+    this.camera.register();
+    this.backButton.register();
+    if (this.camera.isOpen()) this.cameraMap.register();
+    else this.meters.register();
+    layoutEditor.update(this.context.input);
   }
 
   private pause(): void {

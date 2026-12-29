@@ -11,6 +11,16 @@ import camButton4B from "./images/camera_buttons/173.png";
 import camButton5 from "./images/camera_buttons/174.png";
 import camButton6 from "./images/camera_buttons/175.png";
 import camButton7 from "./images/camera_buttons/176.png";
+import powerOneBar from "./images/power/onebar.webp";
+import powerTwoBar from "./images/power/twobar.webp";
+import powerThreeBar from "./images/power/threebar.webp";
+import powerFourBar from "./images/power/fourbar.webp";
+import powerFiveBar from "./images/power/fivebar.webp";
+import sanityOneBar from "./images/sanity/onebar.webp";
+import sanityTwoBar from "./images/sanity/twobar.webp";
+import sanityThreeBar from "./images/sanity/threebar.webp";
+import sanityFourBar from "./images/sanity/fourbar.webp";
+import sanityFiveBar from "./images/sanity/fivebar.webp";
 import seamannOffice from "./night_location_images/night_1/seamann_office/stand_in.webp";
 import cameraPullUp from "./images/office/camera_pullup.webp";
 import seamannTopFloor from "./night_location_images/night_1/seamann_map/top_floor.webp";
@@ -48,6 +58,23 @@ import camBallroomKnightClosest from "./night_location_images/night_1/seamann_ca
 export const NewspaperImage = { id: "newspaper", src: newspaper } as const;
 export const SeamannOfficeImage = { id: "seamannOffice", src: seamannOffice } as const;
 export const CameraPullUpImage = { id: "cameraPullUp", src: cameraPullUp } as const;
+
+// Meter art, one image per filled-bar count (1-5).
+export const PowerBarImages = [
+  { id: "powerOneBar", bars: 1, src: powerOneBar },
+  { id: "powerTwoBar", bars: 2, src: powerTwoBar },
+  { id: "powerThreeBar", bars: 3, src: powerThreeBar },
+  { id: "powerFourBar", bars: 4, src: powerFourBar },
+  { id: "powerFiveBar", bars: 5, src: powerFiveBar },
+] as const;
+
+export const SanityBarImages = [
+  { id: "sanityOneBar", bars: 1, src: sanityOneBar },
+  { id: "sanityTwoBar", bars: 2, src: sanityTwoBar },
+  { id: "sanityThreeBar", bars: 3, src: sanityThreeBar },
+  { id: "sanityFourBar", bars: 4, src: sanityFourBar },
+  { id: "sanityFiveBar", bars: 5, src: sanityFiveBar },
+] as const;
 
 export const Images = {
   menuBackdrop: {
